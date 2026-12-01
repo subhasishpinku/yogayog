@@ -99,6 +99,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
   List<_DemoOrder> _apiOrders = const [];
   bool _isLoading = true;
   String? _errorMessage;
+  final Map<String, GlobalKey> _filterKeys = {};
 
   // ============================================================
   // COLORS
@@ -279,8 +280,8 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
       body: SafeArea(
         child: Column(
           children: [
-            _header(),
-            _filters(orders),
+            _header(orders),
+            // _filters(orders),
             if (filter != 'All')
               Align(
                 alignment: Alignment.centerLeft,
@@ -342,10 +343,10 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
   // HEADER
   // ============================================================
 
-  Widget _header() {
+  Widget _header(List<_DemoOrder> orders) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 19),
+      padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -363,30 +364,33 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
           Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      filter == 'All'
-                          ? 'Track Your Shipments'
-                          : 'Filtered View',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        filter == 'All'
+                            ? 'Track Your Shipments'
+                            : 'Filtered View',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      filter == 'All' ? 'Active Orders' : filter,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        height: 1.1,
+                      const SizedBox(height: 2),
+                      Text(
+                        filter == 'All' ? 'Active Orders' : filter,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
@@ -438,51 +442,55 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
           const SizedBox(height: 14),
 
           // Search
-          Container(
-            height: 46,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.13),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
-            ),
-            child: TextField(
-              controller: search,
-              onChanged: (_) => setState(() {}),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+          Padding(
+            padding: const EdgeInsets.only(left: 20, right: 20),
+            child: Container(
+              height: 46,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.13),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
               ),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Search AWB, city or receiver...',
-                hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: Colors.white70,
-                  size: 21,
+              child: TextField(
+                controller: search,
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
                 ),
-                suffixIcon: search.text.isEmpty
-                    ? null
-                    : IconButton(
-                        onPressed: () {
-                          search.clear();
-                          setState(() {});
-                        },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: Colors.white54,
-                          size: 19,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Search AWB, city or receiver...',
+                  hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: Colors.white70,
+                    size: 21,
+                  ),
+                  suffixIcon: search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          onPressed: () {
+                            search.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white54,
+                            size: 19,
+                          ),
                         ),
-                      ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 13,
-                  horizontal: 4,
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 13,
+                    horizontal: 4,
+                  ),
                 ),
               ),
             ),
           ),
+           _filters(orders),
         ],
       ),
     );
@@ -526,7 +534,9 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     return SizedBox(
       height: 62,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(10, 13, 10, 9),
+        
+
+      padding: const EdgeInsets.fromLTRB(20, 10, 5, 5),
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: visibleNames.length,
@@ -542,11 +552,14 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
 
           final chipColor = _chipColor(name);
 
-          return _statusChip(
-            name: name,
-            count: count,
-            active: active,
-            color: chipColor,
+          return KeyedSubtree(
+            key: _filterKeys.putIfAbsent(name, GlobalKey.new),
+            child: _statusChip(
+              name: name,
+              count: count,
+              active: active,
+              color: chipColor,
+            ),
           );
         },
       ),
@@ -564,13 +577,14 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
         setState(() {
           filter = name;
         });
+        _scrollToFilter(name);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.fromLTRB(12, 0, 9, 0),
+        padding: const EdgeInsets.fromLTRB(4, 0, 3, 0),
         decoration: BoxDecoration(
           color: active ? color : Colors.white,
-          borderRadius: BorderRadius.circular(23),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: active ? color : const Color(0xFFE2E3EA),
             width: active ? 1.8 : 1,
@@ -590,31 +604,31 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
           children: [
             // Status dot
             Container(
-              width: 8,
-              height: 8,
+              width: 5,
+              height: 5,
               decoration: BoxDecoration(
                 color: active ? Colors.white : color,
                 shape: BoxShape.circle,
               ),
             ),
 
-            const SizedBox(width: 7),
+            const SizedBox(width: 3),
 
             Text(
               name,
               style: TextStyle(
                 color: active ? Colors.white : const Color(0xFF252525),
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
             ),
 
-            const SizedBox(width: 6),
+            const SizedBox(width: 2),
 
             // Count
             Container(
-              width: 21,
-              height: 21,
+              width: 12,
+              height: 12,
               decoration: BoxDecoration(
                 color: active ? Colors.white.withValues(alpha: 0.22) : color,
                 shape: BoxShape.circle,
@@ -624,7 +638,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
                 '$count',
                 style: TextStyle(
                   color: active ? Colors.white : Colors.white,
-                  fontSize: 10,
+                  fontSize: 8,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -633,6 +647,20 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
         ),
       ),
     );
+  }
+
+  void _scrollToFilter(String name) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _filterKeys[name]?.currentContext;
+      if (context != null) {
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          alignment: 0.5,
+        );
+      }
+    });
   }
 
   Color _chipColor(String name) {

@@ -76,6 +76,31 @@ class _NearestHubState extends State<NearestHub> {
     }
   }
 
+  Future<void> _openDirections(NearbyHub hub) async {
+    final destination = [hub.hubName, hub.address]
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .join(', ');
+
+    if (destination.isEmpty) {
+      _showMessage('Hub address unavailable');
+      return;
+    }
+
+    final mapsUri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': destination,
+    });
+
+    final launched = await launchUrl(
+      mapsUri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      _showMessage('Unable to open maps');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<NearestHubProvider>();
@@ -117,8 +142,7 @@ class _NearestHubState extends State<NearestHub> {
                             hub: entry.value,
                             isPrimary: entry.key == 0,
                             onCall: () => _callHub(entry.value.phoneNumber),
-                            onDirections: () =>
-                                _showMessage('Directions are ready to open'),
+                            onDirections: () => _openDirections(entry.value),
                           ),
                         ),
                       ),

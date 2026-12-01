@@ -26,6 +26,17 @@ class _AddDropAddressState extends State<AddDropAddress> {
   final _lat = TextEditingController();
   final _lon = TextEditingController();
 
+  String get _addressType {
+    switch (widget.serviceId) {
+      case 4:
+        return 'National';
+      case 7:
+        return 'International';
+      default:
+        return 'Local';
+    }
+  }
+
   @override
   void dispose() {
     for (final controller in [
@@ -89,33 +100,6 @@ class _AddDropAddressState extends State<AddDropAddress> {
                       ),
                       _field('DISTRICT', 'Central Delhi', _district),
                       _field('STATE', 'Delhi', _state),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _field(
-                              'LATITUDE',
-                              '28.6139',
-                              _lat,
-                              type: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _field(
-                              'LONGITUDE',
-                              '77.209',
-                              _lon,
-                              type: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      _field('COUNTRY', 'India', _country),
-                      _field('COUNTRY CODE', 'IN', _countryCode),
                       const SizedBox(height: 10),
                       SizedBox(
                         width: double.infinity,
@@ -173,8 +157,8 @@ class _AddDropAddressState extends State<AddDropAddress> {
               // style: IconButton.styleFrom(backgroundColor: const Color(0xFF4D59A7)),
             ),
             const SizedBox(width: 7),
-            const Text(
-              'Add Pickup Address',
+            Text(
+              'Add Drop Address',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 22,
@@ -184,8 +168,8 @@ class _AddDropAddressState extends State<AddDropAddress> {
           ],
         ),
         const SizedBox(height: 3),
-        const Text(
-          'Save for faster bookings',
+        Text(
+          'Save your $_addressType address for faster bookings',
           style: TextStyle(color: Color(0xFFD2D5FF), fontSize: 13),
         ),
       ],
@@ -207,6 +191,7 @@ class _AddDropAddressState extends State<AddDropAddress> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),

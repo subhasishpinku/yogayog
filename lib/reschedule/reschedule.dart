@@ -4,9 +4,10 @@ import 'package:yogayog/core/services/history_service.dart';
 import 'package:yogayog/reschedule/reschedule_pickup.dart';
 
 class Reschedule extends StatefulWidget {
-  const Reschedule({super.key, this.booking});
+  const Reschedule({super.key, this.booking, this.amount});
 
   final Booking? booking;
+  final double? amount;
 
   @override
   State<Reschedule> createState() => _RescheduleState();
@@ -34,9 +35,19 @@ class _RescheduleState extends State<Reschedule> {
       : 'New Town, Kolkata';
   String get _status =>
       _booking?.status.isNotEmpty == true ? _booking!.status : 'Scheduled';
-  String get _amount => '₹${(_booking?.amount ?? 119).toStringAsFixed(0)}';
+  String get _amount =>
+      '₹${(widget.amount ?? _booking?.amount ?? 119).toStringAsFixed(2)}';
   String get _payment =>
       _booking?.paymentDone == true ? 'Prepaid' : 'Payment pending';
+
+  @override
+  void initState() {
+    super.initState();
+    print(
+      'Reschedule widget created with booking: '
+      '${widget.booking?.orderNo}, amount: ${widget.amount}',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -310,7 +321,10 @@ class _RescheduleState extends State<Reschedule> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ReschedulePickup(booking: widget.booking),
+        builder: (_) => ReschedulePickup(
+          booking: widget.booking,
+          amount: widget.amount ?? _booking?.amount,
+        ),
       ),
     );
   }

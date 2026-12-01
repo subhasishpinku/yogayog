@@ -164,16 +164,15 @@ class _ViewledgerState extends State<Viewledger> {
     final ledger = context.watch<ViewledgerProvider>().ledger;
     return Column(
       children: [
+        _summaryCard(
+          title: 'CURRENT BALANCE',
+          amount: _money(ledger?.currentBalance),
+          color: _blue,
+          fullWidth: true,
+        ),
+        const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(
-              child: _summaryCard(
-                title: 'CURRENT BALANCE',
-                amount: _money(ledger?.currentBalance),
-                color: _blue,
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: _summaryCard(
                 title: 'TOTAL CREDIT',
@@ -181,14 +180,15 @@ class _ViewledgerState extends State<Viewledger> {
                 color: const Color(0xFF2DBE58),
               ),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _summaryCard(
+                title: 'TOTAL DEBIT',
+                amount: _money(ledger?.totalDebit),
+                color: const Color(0xFFD13A2E),
+              ),
+            ),
           ],
-        ),
-        const SizedBox(height: 12),
-        _summaryCard(
-          title: 'TOTAL DEBIT',
-          amount: _money(ledger?.totalDebit),
-          color: const Color(0xFFD13A2E),
-          fullWidth: true,
         ),
       ],
     );

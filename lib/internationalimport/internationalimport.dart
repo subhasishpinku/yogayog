@@ -3041,25 +3041,27 @@ class _InternationalImportState extends State<InternationalImport> {
       ),
     );
   }
-
+  static const Color blue = AppColors.primaryMain;
+  static const Color yellow = AppColors.primaryButton;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF4F4FA),
-        elevation: 0,
-        foregroundColor: Colors.black,
-        title: const Text(
-          'International Import Details',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: const Color(0xFFF4F4FA),
+      //   elevation: 0,
+      //   foregroundColor: Colors.black,
+      //   title: const Text(
+      //     'International Import Details',
+      //     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      //   ),
+      // ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+           _buildHeader(context),
             const SizedBox(height: 14),
             _locationCard(),
             const SizedBox(height: 10),
@@ -3367,6 +3369,51 @@ class _InternationalImportState extends State<InternationalImport> {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  _buildHeader(BuildContext context) {
+        return SizedBox(
+      height: 80,
+      width: double.infinity,
+      child: Container(
+        color: blue,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(.18),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                const Text(
+                  'International Import Details',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+        
           ],
         ),
       ),

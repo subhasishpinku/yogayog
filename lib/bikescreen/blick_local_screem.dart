@@ -1678,10 +1678,19 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(
-                          child: _textField(
-                            controller: pickupHouseNumberController,
+                        // Expanded(
+                        //   child: _textField(
+                        //     controller: pickupHouseNumberController,
+                        //     hintText: 'Pickup House No',
+                        //   ),
+                        // ),
+                          Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: _textField(
+                              controller: pickupHouseNumberController,
                             hintText: 'Pickup House No',
+                            ),
                           ),
                         ),
                       ],
@@ -1913,9 +1922,12 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _textField(
-                            controller: dropHouseNumberController,
-                            hintText: 'Drop House No',
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: _textField(
+                              controller: dropHouseNumberController,
+                              hintText: 'Drop House No',
+                            ),
                           ),
                         ),
                       ],
@@ -2091,13 +2103,22 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
     //   unawaited(_showDropBottomSheet());
     //   return;
     // }
+    //  _dropPincode.trim().isEmpty
     if (_pickupLatitude == null ||
         _pickupLongitude == null ||
         _dropLatitude == null ||
-        _dropLongitude == null ||
-        _pickupPincode.trim().isEmpty ||
-        _dropPincode.trim().isEmpty) {
-      _showMessage('Please select valid pickup and drop locations first');
+        _dropLongitude == null) {
+      _showMessage('Please select valid pickup and drop locations');
+      return;
+    }
+
+    if (_pickupPincode.trim().isEmpty) {
+      _showMessage('Please select a valid pickup PIN code');
+      return;
+    }
+
+    if (_dropPincode.trim().isEmpty) {
+      _showMessage('Please select a valid drop PIN code');
       return;
     }
 
@@ -2228,8 +2249,8 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 15,
+          horizontal: 12,
+          vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
@@ -2498,7 +2519,7 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
   Widget _chooseVehicleButton() {
     return SizedBox(
       width: double.infinity,
-      height: 44,
+      height: 60,
       child: ElevatedButton(
         onPressed: _isLoadingRates ? null : _chooseVehicle,
         style: ElevatedButton.styleFrom(
@@ -3296,9 +3317,7 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
                   label: 'Drop PIN',
                   controller: pincodeController,
                   hint: 'Drop PIN',
-                  onChanged: (value) {
-                    if (value.length == 6) _dropPincode = value;
-                  },
+                  onChanged: (value) => _dropPincode = value,
                 ),
               ),
             ],

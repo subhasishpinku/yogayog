@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:dio/dio.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:yogayog/loginscreen/provider/login_save_provider.dart';
@@ -28,6 +29,7 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
   String? accountType;
   String? paymentMode;
   bool acceptedTerms = false;
+  int _pincodeLookupRequest = 0;
 
   static const Color cyan = Color(0xFF19C7D4);
   // static const Color primaryBlue = Color(0xFF29358F);
@@ -35,6 +37,11 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
 
   static const Color primaryBlue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
+  static const _googlePlacesApiKey = String.fromEnvironment(
+    'GOOGLE_MAPS_API_KEY',
+    defaultValue: 'AIzaSyC6atqg-XZ8SVzSlLrt5W5mhCgkG-8h6Lo',
+  );
+
   @override
   void dispose() {
     nameController.dispose();
@@ -196,6 +203,74 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
     );
   }
 
+  Future<void> _loadAddressFromPincode(String value) async {
+    final pincode = value.trim();
+    if (pincode.length != 6 || _googlePlacesApiKey.isEmpty) return;
+
+    final requestId = ++_pincodeLookupRequest;
+    try {
+      final geocodeResponse = await Dio().get(
+        'https://maps.googleapis.com/maps/api/geocode/json',
+        queryParameters: {
+          'address': '$pincode, India',
+          'components': 'country:IN|postal_code:$pincode',
+          'key': _googlePlacesApiKey,
+        },
+      );
+      final geocodeData = geocodeResponse.data;
+      final results = geocodeData is Map ? geocodeData['results'] : null;
+      if (geocodeData is! Map ||
+          geocodeData['status'] != 'OK' ||
+          results is! List ||
+          results.isEmpty) {
+        return;
+      }
+
+      final firstResult = results.first;
+      if (firstResult is! Map) return;
+      final placeId = firstResult['place_id']?.toString() ?? '';
+      if (placeId.isEmpty) return;
+
+      final response = await Dio().get(
+        'https://maps.googleapis.com/maps/api/place/details/json',
+        queryParameters: {
+          'place_id': placeId,
+          'fields': 'formatted_address,address_component,geometry',
+          'key': _googlePlacesApiKey,
+        },
+      );
+
+      if (!mounted || requestId != _pincodeLookupRequest) return;
+      final data = response.data;
+      final result = data is Map ? data['result'] : null;
+      if (data is! Map || data['status'] != 'OK' || result is! Map) return;
+
+      String component(String type) {
+        final components = result['address_components'];
+        if (components is! List) return '';
+        for (final item in components.whereType<Map>()) {
+          final types = item['types'];
+          if (types is List && types.contains(type)) {
+            return item['long_name']?.toString() ?? '';
+          }
+        }
+        return '';
+      }
+
+      final city = component('locality').isNotEmpty
+          ? component('locality')
+          : component('administrative_area_level_2');
+      final state = component('administrative_area_level_1');
+      final address = result['formatted_address']?.toString() ?? '';
+
+      if (address.isNotEmpty) addressController.text = address;
+      if (city.isNotEmpty) cityController.text = city;
+      if (state.isNotEmpty) stateController.text = state;
+    } catch (_) {
+      // Keep the existing user-entered values when the lookup fails.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -255,21 +330,24 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: SizedBox(
-                    width: 115,
+                    width: 150,
                     height: 46,
                     child: ElevatedButton(
-                      onPressed:
-                          context.watch<LoginSaveProvider>().isSendingEmailOtp
-                          ? null
-                          : _sendEmailOtp,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: yellow,
+                        backgroundColor:
+                            context.watch<LoginSaveProvider>().emailOtpVerified
+                            ? Colors.green
+                            : yellow,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
+                      onPressed:
+                          context.watch<LoginSaveProvider>().isSendingEmailOtp
+                          ? null
+                          : _sendEmailOtp,
                       child:
                           context.watch<LoginSaveProvider>().isSendingEmailOtp
                           ? const SizedBox(
@@ -278,7 +356,13 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(
-                              context.watch<LoginSaveProvider>().emailOtpSent
+                              context
+                                      .watch<LoginSaveProvider>()
+                                      .emailOtpVerified
+                                  ? 'Verified'
+                                  : context
+                                        .watch<LoginSaveProvider>()
+                                        .emailOtpSent
                                   ? 'Sent OTP'
                                   : 'Verify Mail',
                               style: const TextStyle(fontSize: 16),
@@ -318,6 +402,7 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
                   icon: Icons.location_on_outlined,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
+                  onChanged: _loadAddressFromPincode,
                 ),
 
                 const SizedBox(height: 14),
@@ -474,9 +559,11 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
     TextInputType? keyboardType,
     int maxLines = 1,
     int? maxLength,
+    ValueChanged<String>? onChanged,
   }) {
     return TextFormField(
       controller: controller,
+      onChanged: onChanged,
       keyboardType: keyboardType,
       maxLines: maxLines,
       maxLength: maxLength,

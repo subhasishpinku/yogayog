@@ -24,7 +24,7 @@ class ApiEndpoints {
   static const String uploadShipmentDocument = "upload-document";
   static const String createPostpaidOrder = "order/create-postpaid";
   static const String pickupLocation = "locations/pickup";
-    static const String dropLocation = "locations/drop";
+  static const String dropLocation = "locations/drop";
 
   static const String nearbyBranches = "nearby-branches";
   static const String cutoffTimes = "cutoff-times";

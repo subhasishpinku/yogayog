@@ -87,8 +87,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                             invoice.pickupDate,
                           ),
                           type: _invoiceType(invoice),
-                          senderAddress:
-                              'From location #${invoice.fromLocationId}',
+                          senderName: invoice.senderName.isEmpty
+                              ? 'Sender'
+                              : invoice.senderName,
+                          senderAddress: invoice.pickupAddress.isEmpty
+                              ? 'Pickup address unavailable'
+                              : invoice.pickupAddress,
                           receiver: null,
                           receiverAddress: null,
                           amount: invoice.amount == null
@@ -195,6 +199,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     required String order,
     required String date,
     required String type,
+    required String senderName,
     required String senderAddress,
     required String? receiver,
     required String? receiverAddress,
@@ -248,7 +253,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 5),
-        _person('📤', 'SENDER', 'Santanu Roy', senderAddress),
+        _person('📤', 'SENDER', senderName, senderAddress),
         if (receiver != null) ...[
           const Divider(height: 12),
           _person('📍', 'RECEIVER', receiver, receiverAddress!),

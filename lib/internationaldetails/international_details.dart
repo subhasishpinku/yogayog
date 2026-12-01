@@ -2840,23 +2840,28 @@ class _InternationalDetailsState extends State<InternationalDetails> {
       ),
     );
   }
-
+  static const Color blue = AppColors.primaryMain;
+  static const Color yellow = AppColors.primaryButton;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF4F4FA),
-        elevation: 0,
-        foregroundColor: Colors.black,
-        title: const Text(
-          'International Export Details',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-        child: Column(
+      // appBar: AppBar(
+      //   backgroundColor: const Color(0xFFF4F4FA),
+      //   elevation: 0,
+      //   foregroundColor: Colors.black,
+      //   title: const Text(
+      //     'International Export Details',
+      //     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      //   ),
+      // ),
+      body: Column(
+        children: [
+          _buildHeader(context),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _locationCard(),
@@ -3151,7 +3156,10 @@ class _InternationalDetailsState extends State<InternationalDetails> {
               ],
             ],
           ],
-        ),
+              ),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -3177,6 +3185,50 @@ class _InternationalDetailsState extends State<InternationalDetails> {
     );
   }
 
+  _buildHeader(BuildContext context) {
+        return SizedBox(
+      height: 80,
+      width: double.infinity,
+      child: Container(
+        color: blue,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(.18),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.arrow_back, color: Colors.white),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                const Text(
+                  'International Export Details',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+        
+          ],
+        ),
+      ),
+    );
+  }
   Widget _buildRouteMap() {
     final pickup = gmaps.LatLng(pickupLatitude!, pickupLongitude!);
     final drop = gmaps.LatLng(dropLatitude!, dropLongitude!);

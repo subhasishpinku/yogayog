@@ -5,9 +5,10 @@ import 'package:yogayog/reschedule/pickup_rescheduled.dart';
 import 'package:yogayog/reschedule/provider/pickup_rescheduled_provider.dart';
 
 class ReschedulePickup extends StatefulWidget {
-  const ReschedulePickup({super.key, this.booking});
+  const ReschedulePickup({super.key, this.booking, this.amount});
 
   final Booking? booking;
+  final double? amount;
 
   @override
   State<ReschedulePickup> createState() => _ReschedulePickupState();
@@ -147,10 +148,10 @@ class _ReschedulePickupState extends State<ReschedulePickup> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [
-              _slotCard(0, '6:30–7 PM', 'Recommended'),
-              _slotCard(1, '7–7:30 PM', 'Selected'),
-              _slotCard(2, '7:30–8 PM', 'Available'),
-              _slotCard(3, '8–8:30 PM', 'Available'),
+              _slotCard(0, '10–10:30 AM', 'Recommended'),
+              _slotCard(1, '12–12:30 PM', 'Selected'),
+              _slotCard(2, '4–4:30 PM', 'Available'),
+              _slotCard(3, '7:30–8 PM', 'Available'),
             ],
           ),
           const SizedBox(height: 13),
@@ -294,8 +295,13 @@ class _ReschedulePickupState extends State<ReschedulePickup> {
   void _reviewPickup() {
     final selectedDate = _selectedPickupDate;
     final date = _fullDate(selectedDate);
-    const slots = ['6:30–7 PM', '7–7:30 PM', '7:30–8 PM', '8–8:30 PM'];
-    const apiTimes = ['18:30', '19:00', '19:30', '20:00'];
+    const slots = [
+      '10–10:30 AM',
+      '12–12:30 PM',
+      '4–4:30 PM',
+      '7:30–8 PM',
+    ];
+    const apiTimes = ['10:00', '12:00', '16:00', '19:30'];
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -338,6 +344,7 @@ class _ReschedulePickupState extends State<ReschedulePickup> {
                 MaterialPageRoute(
                   builder: (_) => PickupRescheduled(
                     booking: widget.booking,
+                    amount: widget.amount ?? widget.booking?.amount,
                     date: _fullDate(selectedDate),
                     timeSlot: slots[_selectedSlot],
                     orderId: orderId,

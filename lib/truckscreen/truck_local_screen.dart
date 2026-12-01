@@ -2501,7 +2501,7 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: SizedBox(
                 width: double.infinity,
-                height: 56,
+                height: 60,
                 child: ElevatedButton(
                   onPressed: _isLoadingRates ? null : _chooseVehicle,
                   style: ElevatedButton.styleFrom(

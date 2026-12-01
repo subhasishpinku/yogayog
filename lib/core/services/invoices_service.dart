@@ -12,6 +12,8 @@ class InvoiceData {
     required this.subServiceId,
     required this.fromLocationId,
     required this.toLocationId,
+    required this.senderName,
+    required this.pickupAddress,
     required this.amount,
     required this.weight,
     required this.pickupDate,
@@ -27,6 +29,8 @@ class InvoiceData {
   final int subServiceId;
   final int fromLocationId;
   final int toLocationId;
+  final String senderName;
+  final String pickupAddress;
   final double? amount;
   final double? weight;
   final String pickupDate;
@@ -39,6 +43,19 @@ class InvoiceData {
     double? decimal(Object? value) => value == null
         ? null
         : double.tryParse(value.toString());
+    String text(Object? value) => value?.toString().trim() ?? '';
+    String locationText(Object? value) {
+      if (value is! Map) return '';
+      return [
+        value['address'],
+        value['area'],
+        value['city'],
+        value['state'],
+        value['pincode'] ?? value['pin'],
+      ].map(text).where((value) => value.isNotEmpty).join(', ');
+    }
+
+    final fromLocation = json['from_location'] ?? json['pickup_address'];
 
     return InvoiceData(
       id: number(json['id']),
@@ -48,6 +65,17 @@ class InvoiceData {
       subServiceId: number(json['sub_service_id']),
       fromLocationId: number(json['fr_loc']),
       toLocationId: number(json['to_loc']),
+      senderName: text(
+        json['sender_name'] ??
+            json['pickup_name'] ??
+            json['from_name'] ??
+            (json['from_location'] is Map
+                ? (json['from_location'] as Map)['name']
+                : null),
+      ),
+      pickupAddress: locationText(fromLocation).isNotEmpty
+          ? locationText(fromLocation)
+          : text(json['from_address'] ?? json['pickup_location']),
       amount: decimal(json['total_amnt'] ?? json['pack_value']),
       weight: decimal(json['charge_wt'] ?? json['pack_weight']),
       pickupDate: json['pickup_date']?.toString() ?? '',

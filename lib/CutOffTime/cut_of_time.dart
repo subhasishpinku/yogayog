@@ -88,7 +88,7 @@ class _CutOfTimeState extends State<CutOfTime> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Text(
-                        '💡 Always inform the customer of the cut-off\nbefore accepting their shipment at the counter.',
+                        '💡 Book before the cut-off to keep your delivery on schedule.',
                         style: TextStyle(
                           color: _green,
                           fontSize: 13,

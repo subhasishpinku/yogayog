@@ -703,14 +703,14 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                     _DocumentRow(
                       document: _Document(
                         '📍',
-                        'Need Shipment Track Upload',
+                        'Shipment Tracking',
                         'Upload shipment tracking details',
                         false,
                       ),
                       onUpload: () => _uploadOptionalDocument(
                         const _Document(
                           '📍',
-                          'Need Shipment Track Upload',
+                          'Shipment Tracking',
                           'Upload shipment tracking details',
                           false,
                         ),
@@ -732,7 +732,7 @@ class _PaperHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 136,
+      height: 80,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -745,7 +745,7 @@ class _PaperHeader extends StatelessWidget {
               height: 132,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.hintGray, width: 15),
+                border: Border.all(color: AppColors.black, width: 15),
               ),
             ),
           ),
@@ -869,7 +869,7 @@ class _DocumentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 66,
+      height: 78,
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFE8E8ED))),
@@ -900,6 +900,8 @@ class _DocumentRow extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   document.subtitle,
@@ -907,7 +909,7 @@ class _DocumentRow extends StatelessWidget {
                     fontSize: 11,
                     color: Color(0xFF7B8493),
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (number != null)
@@ -924,34 +926,45 @@ class _DocumentRow extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: document.required
-                  ? const Color(0xFFFFEAEA)
-                  : const Color(0xFFF0F0F5),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Text(
-              document.required ? 'Must' : 'Optional',
-              style: TextStyle(
-                color: document.required ? Colors.red : const Color(0xFF667085),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+          SizedBox(
+            width: 70,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: document.required
+                      ? const Color(0xFFFFEAEA)
+                      : const Color(0xFFF0F0F5),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Text(
+                  document.required ? 'Must' : 'Optional',
+                  style: TextStyle(
+                    color: document.required
+                        ? Colors.red
+                        : const Color(0xFF667085),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 6),
           if (onUpload != null)
-            ElevatedButton(
-              onPressed: onUpload,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryButton,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 34),
+            SizedBox(
+              width: 66,
+              height: 34,
+              child: ElevatedButton(
+                onPressed: onUpload,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  foregroundColor: Colors.black,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                ),
+                child: const Text('Upload'),
               ),
-              child: const Text('Upload'),
             ),
         ],
       ),

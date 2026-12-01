@@ -88,4 +88,11 @@ flutter {
 dependencies {
         // Add this for flutter_local_notifications Java 8+ APIs
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+        // ML Kit text recognition references these optional language recognizers
+        // during release shrinking, even though PAN OCR uses the Latin script.
+        implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+        implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+        implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+        implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     }

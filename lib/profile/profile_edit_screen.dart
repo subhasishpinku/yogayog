@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -78,91 +79,106 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         backgroundColor: AppColors.primaryMain,
         foregroundColor: Colors.white,
         elevation: 0,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: AppColors.primaryMain,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Color(0xFFF4F4FA),
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
         title: const Text('Edit Profile'),
       ),
-      body: provider.isLoading && profile == null
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
-                child: Column(
-                  children: [
-                    _profileBanner(profile),
-                    const SizedBox(height: 5),
-                    _sectionCard(
-                      title: 'Personal Information',
-                      icon: Icons.person_outline,
-                      children: [
-                        _field('FULL NAME', _nameController, 'Enter full name'),
-                        _fieldWithVerify(
-                          'EMAIL',
-                          _emailController,
-                          'Email address',
-                          onVerify: () => _showVerifyMessage('Email'),
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        _fieldWithVerify(
-                          'MOBILE NUMBER',
-                          _mobileController,
-                          'Mobile number',
-                          onVerify: () => _showVerifyMessage('Mobile number'),
-                          keyboardType: TextInputType.phone,
-                        ),
-                        // _field(
-                        //   'ACCOUNT TYPE',
-                        //   _accountTypeController,
-                        //   'Account type',
-                        // ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    _sectionCard(
-                      title: 'Address Information',
-                      icon: Icons.location_on_outlined,
-                      children: [
-                        _field('ADDRESS', _addressController, 'Full address'),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _field('CITY', _cityController, 'City'),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _field(
-                                'PIN CODE',
-                                _pinController,
-                                'PIN code',
-                                keyboardType: TextInputType.number,
+      body: SafeArea(
+        child: provider.isLoading && profile == null
+            ? const Center(child: CircularProgressIndicator())
+            : Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+                  child: Column(
+                    children: [
+                      _profileBanner(profile),
+                      const SizedBox(height: 5),
+                      _sectionCard(
+                        title: 'Personal Information',
+                        icon: Icons.person_outline,
+                        children: [
+                          _field(
+                            'FULL NAME',
+                            _nameController,
+                            'Enter full name',
+                          ),
+                          _fieldWithVerify(
+                            'EMAIL',
+                            _emailController,
+                            'Email address',
+                            onVerify: () => _showVerifyMessage('Email'),
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          _fieldWithVerify(
+                            'MOBILE NUMBER',
+                            _mobileController,
+                            'Mobile number',
+                            onVerify: () => _showVerifyMessage('Mobile number'),
+                            keyboardType: TextInputType.phone,
+                          ),
+                          // _field(
+                          //   'ACCOUNT TYPE',
+                          //   _accountTypeController,
+                          //   'Account type',
+                          // ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      _sectionCard(
+                        title: 'Address Information',
+                        icon: Icons.location_on_outlined,
+                        children: [
+                          _field('ADDRESS', _addressController, 'Full address'),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _field('CITY', _cityController, 'City'),
                               ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _field(
+                                  'PIN CODE',
+                                  _pinController,
+                                  'PIN code',
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                            ],
+                          ),
+                          _field('STATE', _stateController, 'State'),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 50,
+                        child: ElevatedButton.icon(
+                          onPressed: _saveProfile,
+                          icon: const Icon(Icons.save_outlined),
+                          label: const Text('Save Changes'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryButton,
+                            foregroundColor: AppColors.primaryMain,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                          ],
-                        ),
-                        _field('STATE', _stateController, 'State'),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        onPressed: _saveProfile,
-                        icon: const Icon(Icons.save_outlined),
-                        label: const Text('Save Changes'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryButton,
-                          foregroundColor: AppColors.primaryMain,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 
@@ -297,42 +313,58 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
-        controller: controller,
-        readOnly: readOnly,
-        keyboardType: keyboardType,
-        validator: (value) => label == 'FULL NAME' && value!.trim().isEmpty
-            ? 'Name is required'
-            : null,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 13,
-          ),
-          filled: true,
-          fillColor: readOnly ? const Color(0xFFF1F2F6) : Colors.white,
-          suffixIcon: readOnly
-              ? const Icon(Icons.lock_outline, size: 17)
-              : null,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFFE0E2E8)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: Color(0xFFE0E2E8)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(
-              color: AppColors.primaryMain,
-              width: 1.4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 4),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF667085),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .2,
+              ),
             ),
           ),
-        ),
+          TextFormField(
+            controller: controller,
+            readOnly: readOnly,
+            keyboardType: keyboardType,
+            validator: (value) => label == 'FULL NAME' && value!.trim().isEmpty
+                ? 'Name is required'
+                : null,
+            decoration: InputDecoration(
+              hintText: hint,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 13,
+              ),
+              filled: true,
+              fillColor: readOnly ? const Color(0xFFF1F2F6) : Colors.white,
+              suffixIcon: readOnly
+                  ? const Icon(Icons.lock_outline, size: 17)
+                  : null,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE0E2E8)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE0E2E8)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: AppColors.primaryMain,
+                  width: 1.4,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -358,7 +390,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
         ),
         const SizedBox(width: 8),
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          padding: const EdgeInsets.only(top: 22),
           child: SizedBox(
             height: 45,
             child: ElevatedButton(

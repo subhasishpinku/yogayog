@@ -155,9 +155,64 @@ class _BranchAddressesState extends State<BranchAddresses> {
                     );
                   }
                   if (provider.branches.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text('No nearby branches found.'),
+                    return SizedBox(
+                      width: double.infinity,
+                      height: MediaQuery.sizeOf(context).height * 0.65,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Card(
+                            elevation: 2,
+                            margin: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 28,
+                                vertical: 30,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 64,
+                                    height: 64,
+                                    decoration: BoxDecoration(
+                                      color: Colors.red.shade50,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      color: Colors.red.shade400,
+                                      size: 38,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  const Text(
+                                    'No nearby branches found',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 7),
+                                  Text(
+                                    'Please try again from a different location.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     );
                   }
                   final branch = provider.branches[index];
@@ -182,7 +237,7 @@ class _BranchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 136,
+      height: 80,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -195,7 +250,7 @@ class _BranchHeader extends StatelessWidget {
               height: 132,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.hintGray, width: 15),
+                border: Border.all(color: AppColors.black, width: 15),
               ),
             ),
           ),
@@ -291,47 +346,89 @@ class _BranchCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const _SmallBadge('Branch'),
+              _SmallBadge(
+                branch.branchType.toLowerCase().contains('hub')
+                    ? 'Hub'
+                    : 'Branch',
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            '🏢 ${branch.branchType}',
-            style: const TextStyle(
-              color: _BranchAddressesState._green,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              const Icon(
+                Icons.business_outlined,
+                size: 16,
+                color: _BranchAddressesState._green,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                branch.branchType,
+                style: const TextStyle(
+                  color: _BranchAddressesState._green,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 5),
-          Text(
-            '📍 ${branch.displayAddress}',
-            style: const TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 13,
-              height: 1.4,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                size: 16,
+                color: Color(0xFF667085),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  branch.displayAddress,
+                  style: const TextStyle(
+                    color: Color(0xFF667085),
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
-          Text(
-            branch.phone.isEmpty
-                ? '◷ Contact number unavailable'
-                : '☎ ${branch.phone}',
-            style: const TextStyle(color: Color(0xFF667085), fontSize: 13),
+          Row(
+            children: [
+              const Icon(
+                Icons.phone_outlined,
+                size: 16,
+                color: Color(0xFF667085),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  branch.phone.isEmpty
+                      ? 'Contact number unavailable'
+                      : branch.phone,
+                  style: const TextStyle(
+                    color: Color(0xFF667085),
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: TextButton.icon(
+                child: ElevatedButton.icon(
                   onPressed: onCall,
-                  icon: const Text('📞'),
-                  label: const Text(
-                    'Call',
-                    style: TextStyle(color: Colors.black),
-                  ),
-                  style: TextButton.styleFrom(
+                  icon: const Icon(Icons.phone_outlined, size: 17),
+                  label: const Text('Call'),
+                  style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFE8F5EF),
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -340,15 +437,15 @@ class _BranchCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: TextButton.icon(
+                child: ElevatedButton.icon(
                   onPressed: onDirections,
-                  icon: const Text('🛫'),
-                  label: const Text(
-                    'Directions',
-                    style: TextStyle(color: Color(0xFF6C5400)),
-                  ),
-                  style: TextButton.styleFrom(
+                  icon: const Icon(Icons.map_outlined, size: 17),
+                  label: const Text('Directions'),
+                  style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFFFF4C9),
+                    foregroundColor: const Color(0xFF6C5400),
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),

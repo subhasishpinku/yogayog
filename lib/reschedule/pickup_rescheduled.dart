@@ -7,6 +7,7 @@ class PickupRescheduled extends StatelessWidget {
   const PickupRescheduled({
     super.key,
     this.booking,
+    this.amount,
     this.date = 'Today',
     this.timeSlot = '7:00–7:30 PM',
     this.orderId = '',
@@ -15,6 +16,7 @@ class PickupRescheduled extends StatelessWidget {
   });
 
   final Booking? booking;
+  final double? amount;
   final String date;
   final String timeSlot;
   final String orderId;
@@ -26,6 +28,8 @@ class PickupRescheduled extends StatelessWidget {
   String get address => booking?.pickupCity.isNotEmpty == true
       ? booking!.pickupCity
       : 'Salt Lake, Kolkata';
+  String get displayAmount =>
+      '₹${(amount ?? booking?.amount ?? 119).toStringAsFixed(0)}';
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +139,8 @@ class PickupRescheduled extends StatelessWidget {
           _infoRow('New pickup time', '$date, $timeSlot', blue),
           const Divider(height: 1, color: Color(0xFFE5E7ED)),
           _infoRow('Pickup address', address, blue),
+           const Divider(height: 1, color: Color(0xFFE5E7ED)),
+           _infoRow('Amount', displayAmount, blue),
         ],
       ),
     );

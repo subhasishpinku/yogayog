@@ -81,6 +81,8 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
     const issueCodes = ['item_mismatch', 'not_received_shipment', 'damaged'];
     final selectedIssue = issueNames[_selectedIssue];
     final selectedIssueCode = issueCodes[_selectedIssue];
+    final hasSelectedOrder =
+        _trackedOrder != null || widget.orderNo.trim().isNotEmpty;
 
     return Scaffold(
       backgroundColor: _background,
@@ -113,7 +115,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _orderCard(),
+            _orderCard(showDetails: hasSelectedOrder),
             const SizedBox(height: 15),
             _protectionMessage(),
             const SizedBox(height: 38),
@@ -173,6 +175,12 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
         minimum: const EdgeInsets.fromLTRB(9, 7, 9, 9),
         child: ElevatedButton(
           onPressed: () async {
+            if (!hasSelectedOrder) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Select an order first.')),
+              );
+              return;
+            }
             if (!isDelivered) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -242,7 +250,11 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
             ),
           ),
           child: Text(
-            isDelivered ? 'Continue to evidence →' : 'Available after delivery',
+            !hasSelectedOrder
+                ? 'Select an order first'
+                : (isDelivered
+                      ? 'Continue to evidence →'
+                      : 'Available after delivery'),
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
@@ -250,7 +262,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
     );
   }
 
-  Widget _orderCard() {
+  Widget _orderCard({required bool showDetails}) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -298,21 +310,23 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
                   ],
                 ),
               ),
-              _statusChip(),
+              if (showDetails) _statusChip(),
             ],
           ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '${widget.pickupCity}  →  ${widget.dropCity}',
-              style: TextStyle(
-                color: _blue,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+          if (showDetails) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${widget.pickupCity}  →  ${widget.dropCity}',
+                style: TextStyle(
+                  color: _blue,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

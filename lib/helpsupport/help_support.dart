@@ -27,6 +27,12 @@ class _HelpSupportState extends State<HelpSupport> {
         backgroundColor: blue,
         foregroundColor: Colors.white,
         elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          tooltip: 'Back',
+        ),
+        titleSpacing: 0,
         title: const Text(
           'Help & Support',
           style: TextStyle(fontWeight: FontWeight.bold),

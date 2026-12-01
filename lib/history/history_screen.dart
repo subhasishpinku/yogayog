@@ -16,7 +16,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
   int selectedOrderTab = 0;
   String searchQuery = '';
   final searchController = TextEditingController();
+  final Map<String, GlobalKey> _filterKeys = {};
+  static const Color headerBlue = AppColors.primaryMain;
+  static const Color headerDarkBlue = AppColors.primaryMain;
 
+  static const Color green = Color(0xFF2DBE5B);
+  static const Color greenLight = Color(0xFFE8F8EC);
+
+  static const Color orange = Color(0xFFFF9800);
+  static const Color orangeLight = Color(0xFFFFF3E0);
+
+  static const Color blue = Color(0xFF202A8D);
+  static const Color blueLight = Color(0xFFEFF0FF);
+
+  static const Color greyText = Color(0xFF666666);
+  static const Color lightGrey = Color(0xFFE9EBF1);
+  static const Color pageBackground = Color(0xFFF4F4FA);
   static const filters = <_HistoryFilter>[
     _HistoryFilter('All'),
     // _HistoryFilter('Local', 1),
@@ -90,6 +105,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  void _scrollToFilter(String label) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _filterKeys[label]?.currentContext;
+      if (context != null) {
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          alignment: 0.5,
+        );
+      }
+    });
+  }
+
   List<_Shipment> get filteredShipments {
     if (selectedFilter == 1) {
       return shipments.where((x) => x.status == 'In Transit').toList();
@@ -109,7 +138,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           children: [
             _header(),
             _orderTabs(),
-            _searchBox(),
+            // _searchBox(),
             Expanded(child: _buildBookings()),
           ],
         ),
@@ -171,28 +200,49 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _searchBox() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-      child: TextField(
-        controller: searchController,
-        onChanged: (value) => setState(() => searchQuery = value),
-        decoration: InputDecoration(
-          hintText: 'Search by order no.',
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: searchQuery.isEmpty
-              ? null
-              : IconButton(
-                  onPressed: () {
-                    searchController.clear();
-                    setState(() => searchQuery = '');
-                  },
-                  icon: const Icon(Icons.clear_rounded),
-                ),
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+      padding: const EdgeInsets.only(left: 20, right: 20),
+      child: Container(
+        height: 46,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.04)),
+        ),
+        child: TextField(
+          controller: searchController,
+          onChanged: (value) => setState(() => searchQuery = value),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search by order no.',
+            hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: Colors.white70,
+              size: 21,
+            ),
+            suffixIcon: searchQuery.isEmpty
+                ? null
+                : IconButton(
+                    onPressed: () {
+                      searchController.clear();
+                      setState(() => searchQuery = '');
+                    },
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white54,
+                      size: 19,
+                    ),
+                  ),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 13,
+              horizontal: 4,
+            ),
           ),
         ),
       ),
@@ -204,6 +254,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+
       child: Row(
         children: [
           _orderTab(
@@ -466,10 +517,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _header() {
     return Container(
       width: double.infinity,
-      color: AppColors.primaryMain,
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+      // color: AppColors.primaryMain,
+      padding: const EdgeInsets.fromLTRB(10, 2, 0, 10),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [headerBlue, headerDarkBlue],
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
           Row(
             children: [
@@ -481,57 +544,72 @@ class _HistoryScreenState extends State<HistoryScreen> {
               //   ),
               // ),
               // const SizedBox(width: 10),
-              const Text(
-                'My Shipments',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+              Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: const Text(
+                  'My Shipments',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                  
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 3),
-          const Text(
-            'All your past & active orders',
-            style: TextStyle(color: Color(0xFFB7BCE0)),
+          Padding(
+            padding: const EdgeInsets.only(left: 20,),
+            child: const Text(
+              'All your past & active orders',
+              style: TextStyle(color: Color(0xFFB7BCE0)),
+            ),
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: filters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, index) {
-                final active = selectedFilter == index;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => selectedFilter = index);
-                    _loadFilter(filters[index]);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: active
-                          ? const Color(0xFFFFC400)
-                          : const Color(0xFF3B47A2),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(
-                      filters[index].label,
-                      style: TextStyle(
-                        color: active
-                            ? const Color(0xFF172786)
-                            : const Color(0xFFD3D6F1),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+          const SizedBox(height: 10),
+           _searchBox(),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: filters.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, index) {
+                  final active = selectedFilter == index;
+                  final label = filters[index].label;
+                  return KeyedSubtree(
+                    key: _filterKeys.putIfAbsent(label, GlobalKey.new),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() => selectedFilter = index);
+                        _loadFilter(filters[index]);
+                        _scrollToFilter(label);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: active ? const Color(0xFF3B47A2) : Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: active
+                                ? Colors.white
+                                : const Color(0xFF172786),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],

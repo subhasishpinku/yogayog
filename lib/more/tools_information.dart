@@ -213,7 +213,7 @@ class _Header extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: SizedBox(
-        height: 125,
+        height: 100,
         child: Stack(
           children: [
             Container(color: _ToolInformationState.black),
@@ -226,7 +226,7 @@ class _Header extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.primaryMain,
-                  border: Border.all(color: AppColors.hintGray, width: 16),
+                  border: Border.all(color: AppColors.black, width: 16),
                 ),
               ),
             ),
@@ -247,7 +247,7 @@ class _Header extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'Tools & information for your outlet',
+                      'Tools and help for your deliveries',
                       style: TextStyle(color: Color(0xFFB8DDC8), fontSize: 14),
                     ),
                   ],

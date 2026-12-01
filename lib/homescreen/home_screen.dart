@@ -480,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildCategories() {
     return SizedBox(
-      height: 100,
+      height: 104,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
@@ -508,20 +508,26 @@ class _HomeScreenState extends State<HomeScreen>
               MaterialPageRoute(builder: (_) => const NationalDetails()),
             ),
           ),
-          _Category(
-            icon: '🌍',
-            title: "International\nExport",
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const InternationalDetails()),
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: _Category(
+              icon: '🌍',
+              title: "International\nExport",
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const InternationalDetails()),
+              ),
             ),
           ),
-          _Category(
-            icon: '🌍',
-            title: "International\nImport",
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const InternationalImport()),
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: _Category(
+              icon: '🌍',
+              title: "International\nImport",
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const InternationalImport()),
+              ),
             ),
           ),
         ],
@@ -737,7 +743,12 @@ class _HomeScreenState extends State<HomeScreen>
   void _showRescheduleAction(String action, Booking booking) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => Reschedule(booking: booking)),
+      MaterialPageRoute(
+        builder: (_) => Reschedule(
+          booking: booking,
+          amount: booking.amount,
+        ),
+      ),
     );
   }
 
@@ -1161,6 +1172,7 @@ class _HomeScreenState extends State<HomeScreen>
                     title: service.name,
                     subtitle: service.description,
                     price: 'From ₹${service.price}',
+                    onTap: _serviceTapFor(service.name),
                   ),
                 )
               else ...[
@@ -1169,30 +1181,54 @@ class _HomeScreenState extends State<HomeScreen>
                   title: 'Local – Bike',
                   subtitle: 'Within city',
                   price: 'From ₹49',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const BikeLocalScreen()),
+                  ),
                 ),
                 _ServiceCard(
                   icon: '🚚',
                   title: 'Local – Truck',
                   subtitle: 'Within city',
                   price: 'From ₹399',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const TruckLocalScreen()),
+                  ),
                 ),
                 _ServiceCard(
                   icon: '🚛',
                   title: 'National',
                   subtitle: 'Pan-India',
                   price: 'From ₹89/kg',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const NationalDetails()),
+                  ),
                 ),
                 _ServiceCard(
                   icon: '🌍',
                   title: "Int'l Import",
                   subtitle: 'Worldwide',
                   price: 'From ₹499',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const InternationalImport(),
+                    ),
+                  ),
                 ),
                 _ServiceCard(
                   icon: '✈️',
                   title: "Int'l Export",
                   subtitle: 'Worldwide',
                   price: 'From ₹599',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const InternationalDetails(),
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -1261,18 +1297,26 @@ class _HomeScreenState extends State<HomeScreen>
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        children: const [
+        children: [
           _ServiceCard(
             icon: '🌍',
             title: "Int'l Import",
             subtitle: 'Worldwide',
             price: 'From ₹499',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const InternationalImport()),
+            ),
           ),
           _ServiceCard(
             icon: '✈️',
             title: "Int'l Export",
             subtitle: 'Worldwide',
             price: 'From ₹599',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const InternationalDetails()),
+            ),
           ),
         ],
       ),
@@ -1318,6 +1362,42 @@ class _HomeScreenState extends State<HomeScreen>
           ...history.history!.ordersToDisplay.map(_bookingTile),
       ],
     );
+  }
+
+  VoidCallback? _serviceTapFor(String name) {
+    final normalizedName = name.toLowerCase();
+
+    if (normalizedName.contains('import')) {
+      return () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const InternationalImport()),
+      );
+    }
+    if (normalizedName.contains('export')) {
+      return () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const InternationalDetails()),
+      );
+    }
+    if (normalizedName.contains('national')) {
+      return () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const NationalDetails()),
+      );
+    }
+    if (normalizedName.contains('bike')) {
+      return () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const BikeLocalScreen()),
+      );
+    }
+    if (normalizedName.contains('truck')) {
+      return () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const TruckLocalScreen()),
+      );
+    }
+    return null;
   }
 
   Widget _bookingTile(Booking booking) {
@@ -1592,7 +1672,15 @@ class _Category extends StatelessWidget {
               child: Text(icon, style: const TextStyle(fontSize: 20)),
             ),
             const SizedBox(height: 6),
-            Text(title, style: const TextStyle(fontSize: 10)),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 10),
+              ),
+            ),
           ],
         ),
       ),
@@ -1605,54 +1693,59 @@ class _ServiceCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String price;
+  final VoidCallback? onTap;
 
   const _ServiceCard({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.price,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 120,
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 24)),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-          ),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.grey, fontSize: 10),
-          ),
-          const Spacer(),
-          Text(
-            price,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF202A8D),
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 120,
+        margin: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(icon, style: const TextStyle(fontSize: 24)),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
             ),
-          ),
-        ],
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.grey, fontSize: 10),
+            ),
+            const Spacer(),
+            Text(
+              price,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF202A8D),
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

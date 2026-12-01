@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/core/services/home_service.dart';
@@ -38,6 +39,12 @@ class PaperworkRequiredProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
+      final panMatchesImage = await _panMatchesImage(pan, image);
+      if (!panMatchesImage) {
+        throw const PaperworkRequiredException(
+          'PAN number does not match the PAN card image',
+        );
+      }
       final verifiedName = await _service.verifyPan(pan);
       final preferences = await SharedPreferences.getInstance();
       final profileName =
@@ -63,6 +70,55 @@ class PaperworkRequiredProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<bool> _panMatchesImage(String expectedPan, XFile image) async {
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final inputImage = InputImage.fromFilePath(image.path);
+      final recognizedText = await recognizer.processImage(inputImage);
+      final text = recognizedText.text.toUpperCase();
+      debugPrint('PAN OCR text: $text');
+      final compactText = text.replaceAll(RegExp(r'[^A-Z0-9]'), '');
+
+      if (compactText.contains(expectedPan)) return true;
+
+      for (var index = 0; index <= compactText.length - 10; index++) {
+        final candidate = _normalizeOcrPan(
+          compactText.substring(index, index + 10),
+        );
+        if (candidate == expectedPan) return true;
+      }
+      return false;
+    } finally {
+      await recognizer.close();
+    }
+  }
+
+  String _normalizeOcrPan(String value) {
+    final characters = value.split('');
+    const letterFixes = {'0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B'};
+    const numberFixes = {
+      'O': '0',
+      'Q': '0',
+      'D': '0',
+      'I': '1',
+      'L': '1',
+      'T': '1',
+      'Z': '2',
+      'S': '5',
+      'G': '6',
+      'B': '8',
+    };
+
+    for (var index = 0; index < characters.length; index++) {
+      if (index < 5 || index == 9) {
+        characters[index] = letterFixes[characters[index]] ?? characters[index];
+      } else {
+        characters[index] = numberFixes[characters[index]] ?? characters[index];
+      }
+    }
+    return characters.join();
   }
 
   Future<bool> uploadDocument({
