@@ -544,6 +544,7 @@ class _NationalDetailsState extends State<NationalDetails> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _loadSavedProfileContact();
     _loadCurrentPickupLocation();
   }
@@ -934,7 +935,7 @@ class _NationalDetailsState extends State<NationalDetails> {
             ),
             content: SizedBox(
               width: double.maxFinite,
-              height: 420,
+              height: 320,
               child: gmaps.GoogleMap(
                 initialCameraPosition: const gmaps.CameraPosition(
                   target: initial,
@@ -2619,27 +2620,21 @@ class _NationalDetailsState extends State<NationalDetails> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
+          Column(
             children: [
-              Expanded(
-                child: _dimensionField(
-                  controller: box.lengthController,
-                  hintText: 'Length (cm)',
-                ),
+              _dimensionField(
+                controller: box.lengthController,
+                hintText: 'Length (cm)',
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _dimensionField(
-                  controller: box.breadthController,
-                  hintText: 'Breadth (cm)',
-                ),
+              const SizedBox(height: 8),
+              _dimensionField(
+                controller: box.breadthController,
+                hintText: 'Breadth (cm)',
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _dimensionField(
-                  controller: box.heightController,
-                  hintText: 'Height (cm)',
-                ),
+              const SizedBox(height: 8),
+              _dimensionField(
+                controller: box.heightController,
+                hintText: 'Height (cm)',
               ),
             ],
           ),
@@ -2764,6 +2759,23 @@ class _NationalDetailsState extends State<NationalDetails> {
 
   Future<void> _reviewAndConfirm() async {
     FocusScope.of(context).unfocus();
+    if (selectedPackageType == 'Non-document') {
+      if (packageBoxes.isEmpty) {
+        _showMessage('Please add at least one package box');
+        return;
+      }
+      for (var index = 0; index < packageBoxes.length; index++) {
+        final box = packageBoxes[index];
+        final length = double.tryParse(box.lengthController.text.trim()) ?? 0;
+        final breadth =
+            double.tryParse(box.breadthController.text.trim()) ?? 0;
+        final height = double.tryParse(box.heightController.text.trim()) ?? 0;
+        if (length <= 0 || breadth <= 0 || height <= 0) {
+          _showMessage('Please enter Length, Breadth and Height for Box ${index + 1}');
+          return;
+        }
+      }
+    }
     if (!await _checkNationalPincode(pickupPincode) ||
         !await _checkNationalPincode(dropPincode)) {
       return;
@@ -3551,6 +3563,7 @@ class _NationalDetailsState extends State<NationalDetails> {
               SizedBox(
                 width: double.infinity,
                 height: 57,
+
                 child: ElevatedButton(
                   onPressed: _reviewAndConfirm,
                   style: ElevatedButton.styleFrom(
@@ -3567,6 +3580,7 @@ class _NationalDetailsState extends State<NationalDetails> {
                   ),
                 ),
               ),
+              
             ],
           ],
         ),
@@ -3575,7 +3589,7 @@ class _NationalDetailsState extends State<NationalDetails> {
         ],
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: SizedBox(
           width: double.infinity,
           height: 57,

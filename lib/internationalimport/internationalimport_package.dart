@@ -406,13 +406,13 @@ class _InternationalDetailsPackageState
             ],
           ),
           const SizedBox(height: 8),
-          Row(
+          Column(
             children: [
-              Expanded(child: _dimension(box.length, 'Length (cm)')),
-              const SizedBox(width: 8),
-              Expanded(child: _dimension(box.breadth, 'Breadth (cm)')),
-              const SizedBox(width: 8),
-              Expanded(child: _dimension(box.height, 'Height (cm)')),
+              _dimension(box.length, 'Length (cm)'),
+              const SizedBox(height: 8),
+              _dimension(box.breadth, 'Breadth (cm)'),
+              const SizedBox(height: 8),
+              _dimension(box.height, 'Height (cm)'),
             ],
           ),
           const SizedBox(height: 6),

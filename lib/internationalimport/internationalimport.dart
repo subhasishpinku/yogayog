@@ -2874,6 +2874,26 @@ class _InternationalImportState extends State<InternationalImport> {
     //   await _openImportAddress();
     //   return false;
     // }
+    if (selectedPackageType == 'Non-document') {
+      final pieces = int.tryParse(piecesController.text.trim()) ?? 0;
+      if (packageBoxes.isEmpty || packageBoxes.length != pieces) {
+        _showMessage('Please save all package box details first');
+        return false;
+      }
+      for (var index = 0; index < packageBoxes.length; index++) {
+        final box = packageBoxes[index];
+        final length = double.tryParse(box.lengthController.text.trim()) ?? 0;
+        final breadth =
+            double.tryParse(box.breadthController.text.trim()) ?? 0;
+        final height = double.tryParse(box.heightController.text.trim()) ?? 0;
+        if (length <= 0 || breadth <= 0 || height <= 0) {
+          _showMessage(
+            'Please enter Length, Breadth and Height for Box ${index + 1}',
+          );
+          return false;
+        }
+      }
+    }
     return true;
   }
 
