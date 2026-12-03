@@ -2918,25 +2918,27 @@ class _NationalDetailsState extends State<NationalDetails> {
         title: const Text('Confirm Shipment'),
         content: SingleChildScrollView(
           child: Text(
-            'Package type: $selectedPackageType\n'
-            'Package size: $selectedPackageSize\n'
+            'Package\n'
+            'Type: $selectedPackageType\n'
+            'Size: $selectedPackageSize\n'
             'Pieces: ${piecesController.text}\n'
-            'Weight: ${weight.toStringAsFixed(2)} kg\n'
-            'Service: $selectedService\n\n'
-            'Pickup details\n'
+            'Weight: ${weight.toStringAsFixed(2)} kg\n\n'
+            'From\n'
             'Name: ${pickupNameController.text.trim()}\n'
             'Phone: ${pickupPhoneController.text.trim()}\n'
             'Address: $pickupAddress\n'
             'City: $pickupCity\n'
             'State: $pickupState\n'
             'Pincode: $pickupPincode\n\n'
-            'Drop details\n'
+            'To\n'
             'Name: ${receiverNameController.text.trim()}\n'
             'Phone: ${mobileController.text.trim()}\n'
             'Address: $dropAddress\n'
             'City: $dropCity\n'
             'State: $dropState\n'
-            'Pincode: $dropPincode',
+            'Pincode: $dropPincode\n\n'
+            'Payment\n'
+            'Method: $paymentModeLabel',
           ),
         ),
         actions: [
@@ -3589,7 +3591,7 @@ class _NationalDetailsState extends State<NationalDetails> {
         ],
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 60),
         child: SizedBox(
           width: double.infinity,
           height: 57,
@@ -3618,7 +3620,7 @@ class _NationalDetailsState extends State<NationalDetails> {
     final drop = gmaps.LatLng(dropLatitude!, dropLongitude!);
     return SizedBox(
       width: double.infinity,
-      height: 380,
+      height: 360,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: Stack(

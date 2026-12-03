@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class InternationalImportPackage extends StatefulWidget {
   const InternationalImportPackage({
     super.key,
@@ -15,7 +14,7 @@ class InternationalImportPackage extends StatefulWidget {
   final String type, size, pieces, weight;
   final List<Map<String, dynamic>> boxes;
   final Future<void> Function(Map<String, dynamic>, BuildContext)?
-      onReviewAndConfirm;
+  onReviewAndConfirm;
   final Map<String, dynamic> values;
   @override
   State<InternationalImportPackage> createState() =>
@@ -112,13 +111,21 @@ class _InternationalDetailsPackageState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F2FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFF4F2FA),
+     appBar: AppBar(
+        backgroundColor: const Color.fromARGB(255, 4, 1, 12),
         elevation: 0,
         foregroundColor: Colors.black,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+        ),
         title: const Text(
-          'Select Your Package',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          'Select Package',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
       ),
       body: SingleChildScrollView(

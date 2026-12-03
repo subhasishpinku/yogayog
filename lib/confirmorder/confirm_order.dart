@@ -54,6 +54,26 @@ class _ConfirmOrderState extends State<ConfirmOrder> {
   Timer? _dropDetailsTimer;
   bool _dropDetailsRedirected = false;
 
+  String get _displayServiceName {
+    final code = widget.courierCode.trim();
+    final normalizedCode = code.toLowerCase();
+    return normalizedCode == 'express' || normalizedCode == 'surface'
+        ? code
+        : widget.serviceName;
+  }
+
+  bool get _hasValidChargeBreakdown =>
+      (widget.freight + widget.fuelSurcharge + widget.gst - widget.total).abs() <
+      0.01;
+
+  double get _displayFreight =>
+      _hasValidChargeBreakdown ? widget.freight : widget.total;
+
+  double get _displayFuelSurcharge =>
+      _hasValidChargeBreakdown ? widget.fuelSurcharge : 0;
+
+  double get _displayGst => _hasValidChargeBreakdown ? widget.gst : 0;
+
   Map<String, dynamic> get _pickup {
     final value = widget.orderPayload['pickup'];
     return value is Map ? Map<String, dynamic>.from(value) : {};
@@ -336,7 +356,7 @@ class _ConfirmOrderState extends State<ConfirmOrder> {
           ),
           const SizedBox(height: 3),
           Text(
-            '${widget.courierName} - ${widget.serviceName}',
+            '${widget.courierName} - $_displayServiceName',
             style: const TextStyle(color: Color(0xFFB7BCE0)),
           ),
         ],
@@ -404,7 +424,7 @@ class _ConfirmOrderState extends State<ConfirmOrder> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
-            'Total: Rs ${widget.total.toStringAsFixed(0)}',
+            'Total: Rs ${widget.total.toStringAsFixed(2)}',
             style: const TextStyle(color: Color(0xFF172786)),
           ),
           children: [
@@ -414,18 +434,18 @@ class _ConfirmOrderState extends State<ConfirmOrder> {
             _row('Drop location', _locationText(_drop, widget.destination)),
             _row('Drop name', _value(_drop, 'name')),
             _row('Drop phone', _value(_drop, 'mobile')),
-            _row('Courier', '${widget.courierName} ${widget.serviceName}'),
+            _row('Courier', '${widget.courierName} $_displayServiceName'),
             _row('Weight', '${widget.weightKg.toStringAsFixed(1)} kg'),
-            _row('Freight', 'Rs ${widget.freight.toStringAsFixed(0)}'),
+            _row('Freight', 'Rs ${_displayFreight.toStringAsFixed(2)}'),
             _row(
               'Fuel Surcharge',
-              'Rs ${widget.fuelSurcharge.toStringAsFixed(0)}',
+              'Rs ${_displayFuelSurcharge.toStringAsFixed(2)}',
             ),
-            _row('GST (18%)', 'Rs ${widget.gst.toStringAsFixed(0)}'),
+            _row('GST (18%)', 'Rs ${_displayGst.toStringAsFixed(2)}'),
             const Divider(),
             _row(
               'Total',
-              'Rs ${widget.total.toStringAsFixed(0)}',
+              'Rs ${widget.total.toStringAsFixed(2)}',
               bold: true,
               color: const Color(0xFF172786),
             ),

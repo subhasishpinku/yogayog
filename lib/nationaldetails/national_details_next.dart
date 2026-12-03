@@ -111,6 +111,20 @@ class _NationalDetailsNextState extends State<NationalDetailsNext> {
             widget.weightController,
             'e.g., 2.5',
           ),
+          if (_selectedSize != 'Greater than 1kg')
+            Padding(
+              padding: const EdgeInsets.only(left: 174, top: 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '💡 Weight set to ${widget.weightController.text}kg for this size',
+                  style: const TextStyle(
+                    color: Color(0xFF536078),
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
           if (_selectedType == 'Non-document') ...[
             const SizedBox(height: 16),
             ValueListenableBuilder<int>(
@@ -119,25 +133,29 @@ class _NationalDetailsNextState extends State<NationalDetailsNext> {
             ),
           ],
           const SizedBox(height: 30),
-          SizedBox(
-            height: 57,
-            child: ElevatedButton(
-              onPressed: widget.onReviewAndConfirm,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _yellow,
-                foregroundColor: _blue,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: const Text(
-                'Review & Confirm →',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 60),
+        child: SizedBox(
+          height: 57,
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: widget.onReviewAndConfirm,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _yellow,
+              foregroundColor: _blue,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
+            child: const Text(
+              'Review & Confirm →',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -156,28 +174,36 @@ class _NationalDetailsNextState extends State<NationalDetailsNext> {
         }
       },
       borderRadius: BorderRadius.circular(14),
-      child: Container(
-        height: 74,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 68,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE9ECFF) : Colors.white,
+          color: selected ? const Color(0xFFEFF8FF) : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? _blue : const Color(0xFFE0E2E8),
-            width: selected ? 1.5 : 1,
+            color: selected ? const Color(0xFF00A6A6) : Colors.transparent,
+            width: 2,
           ),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 5,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: selected ? _blue : const Color(0xFF667085)),
-            const SizedBox(height: 5),
+            Icon(
+              icon,
+              color: selected ? const Color(0xFF008C8C) : Colors.brown,
+              size: 25,
+            ),
+            const SizedBox(height: 3),
             Text(
               title,
-              style: TextStyle(
-                color: selected ? _blue : Colors.black87,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -194,18 +220,22 @@ class _NationalDetailsNextState extends State<NationalDetailsNext> {
       },
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE9ECFF) : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: selected ? _blue : const Color(0xFFE0E2E8)),
+          color: selected ? const Color(0xFFF2FFFF) : const Color(0xFFF7F7F7),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: selected
+                ? const Color(0xFF009B9B)
+                : const Color(0xFFD0D0D0),
+          ),
         ),
         child: Text(
           size,
           style: TextStyle(
-            color: selected ? _blue : Colors.black87,
+            color: selected ? const Color(0xFF008C8C) : Colors.black,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

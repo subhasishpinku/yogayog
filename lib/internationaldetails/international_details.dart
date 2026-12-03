@@ -1092,10 +1092,24 @@ class _InternationalDetailsState extends State<InternationalDetails> {
               color: Color(0xFFF8F7FC),
               borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
             ),
-            child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    MediaQuery.sizeOf(context).height -
+                    MediaQuery.viewInsetsOf(context).bottom -
+                    24,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                   Center(
                     child: Container(
                       width: 36,
@@ -1192,8 +1206,13 @@ class _InternationalDetailsState extends State<InternationalDetails> {
                     controller: countryController,
                     hintText: 'Country',
                   ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   SizedBox(
+                    width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
                       onPressed: () async {
@@ -1543,10 +1562,24 @@ class _InternationalDetailsState extends State<InternationalDetails> {
               color: Color(0xFFF8F7FC),
               borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
             ),
-            child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    MediaQuery.sizeOf(context).height -
+                    MediaQuery.viewInsetsOf(context).bottom -
+                    24,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                   Center(
                     child: Container(
                       width: 36,
@@ -1640,8 +1673,13 @@ class _InternationalDetailsState extends State<InternationalDetails> {
                     controller: countryController,
                     hintText: 'Country',
                   ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   SizedBox(
+                    width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
                       onPressed: () async {
@@ -2810,16 +2848,17 @@ class _InternationalDetailsState extends State<InternationalDetails> {
             .join('\n') ??
         '';
     final confirmationText =
-        'Type: Export\n'
-        'Package: $selectedPackageType\n'
-        'Package type ID: 1\n'
-        'Weight: $weight kg\n'
-        'Pickup PIN: ${pickupPincode.trim()}\n'
-        'Drop PIN: ${pinController.text.trim()}\n'
+        'From\n'
         'Country: ${ratesPayload['country']}\n'
-        'Destination: ${countryController.text.trim()}\n'
-        'Payment: $paymentModeLabel\n'
-        'Rate type: Forward\n\n'
+        'Pickup PIN: ${pickupPincode.trim()}\n\n'
+        'To\n'
+        'Country: ${countryController.text.trim()}\n'
+        'Drop PIN: ${pinController.text.trim()}\n\n'
+        'Package\n'
+        'Type: $selectedPackageType\n'
+        'Weight: $weight kg\n\n'
+        'Payment\n'
+        'Method: $paymentModeLabel\n\n'
         '${isPrepaid ? 'Available rates\n$rateSummary' : ''}';
     final confirmed = await showDialog<bool>(
       context: reviewContext ?? context,

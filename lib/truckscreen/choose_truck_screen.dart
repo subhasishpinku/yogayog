@@ -44,6 +44,22 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
 
   List<TruckVehicleRate> get vehicles => widget.rateResponse.rates;
 
+  String _vehicleDisplayName(String value) {
+    final key = value.trim().toLowerCase().replaceAll(RegExp(r'[_-]+'), ' ');
+    const names = {
+      'tata ace': 'Tata Ace',
+      'truck 8ft': '8 ft Truck',
+      'pickup 9ft': 'Pickup 9 ft',
+      'tata 407': 'Tata 407',
+    };
+    if (names.containsKey(key)) return names[key]!;
+    return key
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -159,7 +175,8 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
           const SizedBox(height: 3),
 
           Text(
-            'Prices include pickup & drop · ${totalWeight.toStringAsFixed(2)} kg',
+            'Prices include pickup & drop · Shipment weight: '
+            '${totalWeight.toStringAsFixed(2)} kg',
             style: const TextStyle(color: Colors.white60, fontSize: 12),
           ),
           // const SizedBox(height: 6),
@@ -274,7 +291,7 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    vehicle.vehicleType.toUpperCase(),
+                    _vehicleDisplayName(vehicle.vehicleType),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -294,7 +311,7 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
                   const SizedBox(height: 3),
 
                   Text(
-                    'Weight ${totalWeight.toStringAsFixed(2)} kg',
+                    'Shipment weight: ${totalWeight.toStringAsFixed(2)} kg',
                     style: const TextStyle(
                       color: Color(0xFF8A8F9C),
                       fontSize: 11,

@@ -153,8 +153,11 @@ class _ChooseCourierInternationalImportState
         delivery: rate.deliveryTime.isEmpty
             ? 'Delivery time unavailable'
             : rate.deliveryTime,
-        note:
-            'Zone ${widget.rates!.zone} • ${widget.rates!.distance.toStringAsFixed(2)} km',
+        note: widget.rates!.distance > 0
+            ? 'Zone ${widget.rates!.zone} • ${widget.rates!.distance.toStringAsFixed(2)} km'
+            : widget.rates!.zone.trim().isEmpty
+            ? ''
+            : 'Zone ${widget.rates!.zone}',
         tags: [rate.serviceMode, 'Prepaid', 'Door Pickup'],
         cheapest: index == 0,
       ),
@@ -352,13 +355,17 @@ class _ChooseCourierInternationalImportState
                     color: color,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Text(
-                    code,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      code,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),

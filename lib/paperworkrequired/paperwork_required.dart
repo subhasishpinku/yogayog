@@ -732,7 +732,7 @@ class _PaperHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 80,
+      height: 90,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
