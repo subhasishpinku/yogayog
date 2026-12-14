@@ -117,11 +117,7 @@ class _ChooseCourierState extends State<ChooseCourier> {
 
                     if (widget.rates != null &&
                         widget.rates!.rates.isNotEmpty) ...[
-                      for (
-                        var index = 0;
-                        index < _displayRates.length;
-                        index++
-                      )
+                      for (var index = 0; index < _displayRates.length; index++)
                         _courierCardFromRate(index),
                     ] else ...[
                       const Padding(
