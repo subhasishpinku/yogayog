@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:yogayog/bikescreen/blick_local_screem.dart';
@@ -168,31 +169,42 @@ class _HomeScreenState extends State<HomeScreen>
   // static const yellow = Color(0xFFFFC400);
   static const Color blue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
+    static const black = AppColors.primaryMain;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F3F8),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildCategories(),
-
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 12),
-                children: [
-                  _buildActiveShipment(),
-                  _buildServices(),
-
-                  _buildRecentShipmentsFromApi(),
-                ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF3F3F8),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(),
+              _buildCategories(),
+      
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  children: [
+                    _buildActiveShipment(),
+                    _buildServices(),
+      
+                    _buildRecentShipmentsFromApi(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    
     );
+    
   }
 
   String _timeGreeting() {

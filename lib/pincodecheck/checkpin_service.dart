@@ -247,7 +247,7 @@ class _ResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Serviceable!',
+            'Serviceable!1',
             style: TextStyle(
               color: Colors.white,
               fontSize: 21,

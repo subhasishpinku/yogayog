@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/history_service.dart';
+import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:yogayog/disputes/disputes.dart';
 import 'package:yogayog/reschedule/reschedule.dart';
 import 'package:yogayog/trackscreen/track_screen.dart';
@@ -274,66 +276,65 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     final orders = _apiOrders;
 
     final visible = orders.where(_searchMatches).where(_filterMatches).toList();
+    const black = AppColors.primaryMain;
 
-    return Scaffold(
-      backgroundColor: pageBackground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(orders),
-            // _filters(orders),
-            if (filter != 'All')
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                  child: Text(
-                    'Showing ${visible.length} of ${orders.length} orders',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: pageBackground,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(orders),
+              // _filters(orders),
+              if (filter != 'All')
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                    child: Text(
+                      'Showing ${visible.length} of ${orders.length} orders',
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _errorMessage != null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_errorMessage!, textAlign: TextAlign.center),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _loadBookings,
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : visible.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'No orders found',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _errorMessage != null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_errorMessage!, textAlign: TextAlign.center),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                              onPressed: _loadBookings,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : visible.isEmpty
+                    ? _emptyOrdersState()
+                    : SizedBox(
+                        height: MediaQuery.sizeOf(context).height * 0.62,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 24),
+                          children: _grouped(visible),
                         ),
                       ),
-                    )
-                  : SizedBox(
-                      height: MediaQuery.sizeOf(context).height * 0.62,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 24),
-                        children: _grouped(visible),
-                      ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -461,8 +462,11 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
                 ),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Search AWB, city or receiver...',
-                  hintStyle: const TextStyle(color: Colors.white54, fontSize: 13),
+                  hintText: 'Search1 AWB, city or receiver...',
+                  hintStyle: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 13,
+                  ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: Colors.white70,
@@ -490,7 +494,80 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
               ),
             ),
           ),
-           _filters(orders),
+          _filters(orders),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyOrdersState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.inventory_2_outlined, size: 58, color: Colors.black),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(Icons.circle_outlined, size: 25, color: Colors.black),
+              const SizedBox(width: 10),
+              ...List.generate(
+                7,
+                (_) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF9EA6E8),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.location_on, size: 45, color: blue),
+            ],
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'No shipments yet',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Book your first pickup and follow it\nhere from door to door.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF73778B),
+              fontSize: 13,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton(
+            onPressed: () =>
+                MaterialPageRoute(builder: (_) => const Dashboard()),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Book a shipment',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );
@@ -534,9 +611,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     return SizedBox(
       height: 62,
       child: ListView.separated(
-        
-
-      padding: const EdgeInsets.fromLTRB(20, 10, 5, 5),
+        padding: const EdgeInsets.fromLTRB(20, 10, 5, 5),
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: visibleNames.length,
@@ -617,7 +692,11 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
             Text(
               name,
               style: TextStyle(
-                color: active ? Colors.white : const Color(0xFF252525),
+                color: active
+                    ? Colors.white
+                    : (name == 'Cancelled'
+                          ? Colors.red
+                          : const Color(0xFF252525)),
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
@@ -676,6 +755,9 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
 
       case 'Delivered':
         return green;
+
+      case 'Cancelled':
+        return Colors.red;
 
       default:
         return blue;
@@ -1413,6 +1495,11 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
 
   Color _statusColor(String status) {
     final value = _normalizedStatus(status);
+
+    // Cancelled
+    if (value.contains('cancel')) {
+      return Colors.red;
+    }
 
     // Out for Delivery
     if (value.contains('out for delivery')) {

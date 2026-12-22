@@ -41,7 +41,7 @@ import 'package:yogayog/Payment/provider/payment_national_export_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await ApiClient.loadToken();
 
   await Permission.notification.request();

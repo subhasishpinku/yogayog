@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/history_service.dart';
+import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:yogayog/history/provider/history_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +16,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   int selectedFilter = 0;
   int selectedOrderTab = 0;
+  int _visibleFilterCount = 4;
   String searchQuery = '';
   final searchController = TextEditingController();
   final Map<String, GlobalKey> _filterKeys = {};
@@ -32,6 +35,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   static const Color greyText = Color(0xFF666666);
   static const Color lightGrey = Color(0xFFE9EBF1);
   static const Color pageBackground = Color(0xFFF4F4FA);
+  static const black = AppColors.primaryMain;
+
   static const filters = <_HistoryFilter>[
     _HistoryFilter('All'),
     // _HistoryFilter('Local', 1),
@@ -131,16 +136,77 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            _orderTabs(),
-            // _searchBox(),
-            Expanded(child: _buildBookings()),
-          ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              // _orderTabs(),
+              // _searchBox(),
+           Padding(
+            padding: const EdgeInsets.only(left: 20, top: 20),
+            child: SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _visibleFilterCount < filters.length
+                    ? _visibleFilterCount
+                    : filters.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (_, index) {
+                  final active = selectedFilter == index;
+                  final label = filters[index].label;
+                  return KeyedSubtree(
+                    key: _filterKeys.putIfAbsent(label, GlobalKey.new),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedFilter = index;
+                          if (index == 3) {
+                            _visibleFilterCount = filters.length;
+                          } else if (index < 3) {
+                            _visibleFilterCount = 4;
+                          }
+                        });
+                        _loadFilter(filters[index]);
+                        _scrollToFilter(label);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? const Color(0xFF3B47A2)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: active
+                                ? Colors.white
+                                : const Color(0xFF172786),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+              Expanded(child: _buildBookings()),
+            ],
+          ),
         ),
       ),
     );
@@ -179,7 +245,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             )
             .toList();
     if (bookings.isEmpty) {
-      return const Center(child: Text('No bookings found'));
+      return _emptyBookingsState();
     }
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -189,6 +255,82 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
         ...bookings.map(_historyCardPadding),
       ],
+    );
+  }
+
+  Widget _emptyBookingsState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.inventory_2_outlined, size: 58, color: Colors.black),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(Icons.circle_outlined, size: 25, color: Colors.black),
+              const SizedBox(width: 10),
+              ...List.generate(
+                7,
+                (_) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF9EA6E8),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.location_on, size: 45, color: blue),
+            ],
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'No shipments yet',
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Book your first pickup and follow it\nhere from door to door.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFF73778B),
+              fontSize: 13,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const Dashboard()));
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Book a shipment',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -252,7 +394,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _orderTabs() {
     final provider = context.watch<HistoryProvider>();
     return Container(
-      color: Colors.white,
+      color: Colors.black,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
 
       child: Row(
@@ -286,13 +428,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? AppColors.primaryMain : const Color(0xFFF0F1F8),
+            color: selected ? Colors.white : const Color(0xFF222222),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             '$label ($count)',
             style: TextStyle(
-              color: selected ? Colors.white : const Color(0xFF5D6478),
+              color: selected ? const Color.fromARGB(255, 56, 55, 55) : Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -551,7 +693,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 22,
-                  
+
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -560,58 +702,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           const SizedBox(height: 3),
           Padding(
-            padding: const EdgeInsets.only(left: 20,),
+            padding: const EdgeInsets.only(left: 20),
             child: const Text(
               'All your past & active orders',
               style: TextStyle(color: Color(0xFFB7BCE0)),
             ),
           ),
           const SizedBox(height: 10),
-           _searchBox(),
+          _searchBox(),
           const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: filters.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, index) {
-                  final active = selectedFilter == index;
-                  final label = filters[index].label;
-                  return KeyedSubtree(
-                    key: _filterKeys.putIfAbsent(label, GlobalKey.new),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() => selectedFilter = index);
-                        _loadFilter(filters[index]);
-                        _scrollToFilter(label);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: active ? const Color(0xFF3B47A2) : Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: active
-                                ? Colors.white
-                                : const Color(0xFF172786),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
+          _orderTabs(),
+
+        
         ],
       ),
     );

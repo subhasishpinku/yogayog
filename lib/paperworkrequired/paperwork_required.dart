@@ -752,7 +752,7 @@ class _PaperHeader extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 7, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

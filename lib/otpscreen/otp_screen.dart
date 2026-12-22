@@ -55,6 +55,20 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   void _onChanged(String value, int index) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+
+    // Android/iOS OTP autofill can insert all digits into the first field.
+    if (digits.length > 1) {
+      final otp = digits.substring(0, digits.length > 4 ? 4 : digits.length);
+
+      for (var i = 0; i < _controllers.length; i++) {
+        _controllers[i].text = i < otp.length ? otp[i] : '';
+      }
+
+      _focusNodes[otp.length == 4 ? 3 : otp.length].requestFocus();
+      return;
+    }
+
     if (value.isNotEmpty && index < 3) {
       _focusNodes[index + 1].requestFocus();
     }
@@ -146,6 +160,11 @@ class _OtpScreenState extends State<OtpScreen> {
                 color: Colors.white,
                 padding: const EdgeInsets.fromLTRB(30, 24, 30, 20),
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+                  ),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   child: Column(
                     children: [
                       _buildOtpFields(),
@@ -209,46 +228,48 @@ class _OtpScreenState extends State<OtpScreen> {
 
   Widget _buildHeader() {
     return SizedBox(
-      height: 178,
+      height: 100,
       width: double.infinity,
       child: Stack(
         children: [
           Container(
             width: double.infinity,
             color: primaryBlue,
-            padding: const EdgeInsets.fromLTRB(32, 16, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(10),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 19,
+                        ),
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.arrow_back,
-                      color: Colors.white,
-                      size: 20,
+                    const SizedBox(width: 10),
+                    const Text(
+                      'Verify OTP',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
 
-                const SizedBox(height: 14),
-
-                const Text(
-                  'Verify OTP',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
 
                 Text(
                   'Sent to ${widget.phoneNumber}',
@@ -291,7 +312,10 @@ class _OtpScreenState extends State<OtpScreen> {
             autofocus: index == 0,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
-            maxLength: 1,
+            maxLength: index == 0 ? 4 : 1,
+            autofillHints: index == 0
+                ? const [AutofillHints.oneTimeCode]
+                : null,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             onChanged: (value) => _onChanged(value, index),
