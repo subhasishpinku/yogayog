@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/Payment/payment_national_export_wallet_screen.dart';
 import 'package:yogayog/Payment/payment_national_export_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -253,60 +254,67 @@ class _ConfirmOrderState extends State<ConfirmOrderExport> {
       if (mounted) setState(() => _isCheckingWallet = false);
     }
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _courierSummary(),
-                    const SizedBox(height: 14),
-
-                    _priceDetails(),
-                    const SizedBox(height: 14),
-                    _dropDetails(),
-                    const SizedBox(height: 14),
-                    // _notice(),
-                    // const SizedBox(height: 16),
-                    // const Text(
-                    //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
-                    //   style: TextStyle(
-                    //     color: Color(0xFF6B6B73),
-                    //     fontSize: 12,
-                    //     fontWeight: FontWeight.bold,
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 7),
-                    // TextField(
-                    //   controller: instructionController,
-                    //   maxLines: 3,
-                    //   decoration: InputDecoration(
-                    //     hintText: 'e.g. Fragile, call before delivery',
-                    //     filled: true,
-                    //     fillColor: Colors.white,
-                    //     border: OutlineInputBorder(
-                    //       borderRadius: BorderRadius.circular(15),
-                    //       borderSide: BorderSide.none,
-                    //     ),
-                    //   ),
-                    // ),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),  
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _courierSummary(),
+                      const SizedBox(height: 14),
+      
+                      _priceDetails(),
+                      const SizedBox(height: 14),
+                      _dropDetails(),
+                      const SizedBox(height: 14),
+                      // _notice(),
+                      // const SizedBox(height: 16),
+                      // const Text(
+                      //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
+                      //   style: TextStyle(
+                      //     color: Color(0xFF6B6B73),
+                      //     fontSize: 12,
+                      //     fontWeight: FontWeight.bold,
+                      //   ),
+                      // ),
+                      // const SizedBox(height: 7),
+                      // TextField(
+                      //   controller: instructionController,
+                      //   maxLines: 3,
+                      //   decoration: InputDecoration(
+                      //     hintText: 'e.g. Fragile, call before delivery',
+                      //     filled: true,
+                      //     fillColor: Colors.white,
+                      //     border: OutlineInputBorder(
+                      //       borderRadius: BorderRadius.circular(15),
+                      //       borderSide: BorderSide.none,
+                      //     ),
+                      //   ),
+                      // ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        bottomNavigationBar: _confirmButton(),
       ),
-      bottomNavigationBar: _confirmButton(),
     );
   }
 

@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen>
   // static const yellow = Color(0xFFFFC400);
   static const Color blue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
-    static const black = AppColors.primaryMain;
+  static const black = AppColors.primaryMain;
 
   @override
   Widget build(BuildContext context) {
@@ -180,31 +180,32 @@ class _HomeScreenState extends State<HomeScreen>
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F3F8),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(),
-              _buildCategories(),
-      
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  children: [
-                    _buildActiveShipment(),
-                    _buildServices(),
-      
-                    _buildRecentShipmentsFromApi(),
-                  ],
+          child: Container(
+            color: Colors.white,
+            child: Column(
+              children: [
+                _buildHeader(),
+                _buildCategories(),
+
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    children: [
+                      _buildActiveShipment(),
+                      _buildServices(),
+
+                      _buildRecentShipmentsFromApi(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    
     );
-    
   }
 
   String _timeGreeting() {
@@ -263,17 +264,242 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                       ),
                     ),
-                    if (profile?.email.isNotEmpty == true) ...[
-                      const SizedBox(width: 2),
+                    if (profile?.email.isNotEmpty == true ||
+                        profile?.mobile.isNotEmpty == true) ...[
+                      const SizedBox(width: 5),
                       Expanded(
-                        child: Text(
-                          '${profile!.email}\n${profile.mobile}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (profile?.email.isNotEmpty == true)
+                              Text(
+                                profile!.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            if (profile?.mobile.isNotEmpty == true)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      profile!.mobile,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  TextButton(
+                                    onPressed: () {
+                                      showDialog<void>(
+                                        context: context,
+                                        builder: (dialogContext) {
+                                          final profileAddress = [
+                                            if (profile?.address?.isNotEmpty == true)
+                                              profile!.address!,
+                                            if (profile?.city?.isNotEmpty == true)
+                                              profile!.city!,
+                                            if (profile?.pin?.isNotEmpty == true)
+                                              profile!.pin!,
+                                            if (profile?.state?.isNotEmpty == true)
+                                              profile!.state!,
+                                          ].join(' - ');
+
+                                          Widget infoRow(
+                                            IconData icon,
+                                            String label,
+                                            String value,
+                                          ) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 12,
+                                              ),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Container(
+                                                    width: 34,
+                                                    height: 34,
+                                                    decoration: BoxDecoration(
+                                                      color: blue.withValues(
+                                                        alpha: 0.10,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            10,
+                                                          ),
+                                                    ),
+                                                    child: Icon(
+                                                      icon,
+                                                      color: blue,
+                                                      size: 18,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Text(
+                                                          label,
+                                                          style:
+                                                              const TextStyle(
+                                                                color: Colors
+                                                                    .grey,
+                                                                fontSize: 11,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
+                                                        ),
+                                                        const SizedBox(height: 2),
+                                                        Text(
+                                                          value.isEmpty
+                                                              ? 'Not available'
+                                                              : value,
+                                                          style:
+                                                              const TextStyle(
+                                                                color: Colors
+                                                                    .black87,
+                                                                fontSize: 13,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+
+                                          return AlertDialog(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(22),
+                                            ),
+                                            insetPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 22,
+                                                ),
+                                            titlePadding:
+                                                const EdgeInsets.fromLTRB(
+                                                  22,
+                                                  22,
+                                                  22,
+                                                  8,
+                                                ),
+                                            contentPadding:
+                                                const EdgeInsets.fromLTRB(
+                                                  22,
+                                                  8,
+                                                  22,
+                                                  0,
+                                                ),
+                                            title: Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 22,
+                                                  backgroundColor: yellow,
+                                                  child: Text(
+                                                    profile?.initials ?? 'U',
+                                                    style: const TextStyle(
+                                                      color: blue,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                const Expanded(
+                                                  child: Text(
+                                                    'Profile Details',
+                                                    style: TextStyle(
+                                                      fontSize: 19,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            content: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Divider(height: 18),
+                                                infoRow(
+                                                  Icons.person_outline,
+                                                  'Name',
+                                                  profile?.name ?? '',
+                                                ),
+                                                infoRow(
+                                                  Icons.phone_outlined,
+                                                  'Phone',
+                                                  profile?.mobile ?? '',
+                                                ),
+                                                infoRow(
+                                                  Icons.email_outlined,
+                                                  'Email',
+                                                  profile?.email ?? '',
+                                                ),
+                                                infoRow(
+                                                  Icons.home_outlined,
+                                                  'Profile address',
+                                                  profileAddress,
+                                                ),
+                                                infoRow(
+                                                  Icons.my_location_outlined,
+                                                  'Current address',
+                                                  _currentAddress,
+                                                ),
+                                              ],
+                                            ),
+                                            actions: [
+                                              FilledButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(dialogContext),
+                                                style: FilledButton.styleFrom(
+                                                  backgroundColor: blue,
+                                                  foregroundColor: Colors.white,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(10),
+                                                  ),
+                                                ),
+                                                child: const Text('Close'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Icon(
+                                      Icons.visibility_outlined,
+                                      size: 17,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
                         ),
                       ),
                     ],
@@ -373,103 +599,103 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          // const SizedBox(height: 10),
 
-          Transform.translate(
-            offset: const Offset(0, -10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Row(
-                      //   children: [
-                      //     Text(
-                      //       profile?.name.isNotEmpty == true
-                      //           ? profile!.name
-                      //           : 'Loading...',
-                      //       maxLines: 1,
-                      //       overflow: TextOverflow.ellipsis,
-                      //       style: const TextStyle(
-                      //         color: Colors.white,
-                      //         fontSize: 18,
-                      //         fontWeight: FontWeight.bold,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // const SizedBox(width: 5),
-                      // if (profile?.mobile.isNotEmpty == true) ...[
-                      //   const SizedBox(height: 2),
-                      //   Text(
-                      //     profile!.mobile,
-                      //     style: const TextStyle(
-                      //       color: Colors.white70,
-                      //       fontSize: 12,
-                      //     ),
-                      //   ),
-                      // ],
-                      if (profile?.address?.isNotEmpty == true ||
-                          profile?.city?.isNotEmpty == true ||
-                          profile?.pin?.isNotEmpty == true ||
-                          profile?.state?.isNotEmpty == true) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          'Profile address: ${[if (profile?.address?.isNotEmpty == true) profile!.address!, if (profile?.city?.isNotEmpty == true) profile!.city!, if (profile?.pin?.isNotEmpty == true) profile!.pin!, if (profile?.state?.isNotEmpty == true) profile!.state!].join(' - ')}',
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          // const Icon(
-                          //   Icons.my_location,
-                          //   color: yellow,
-                          //   size: 13,
-                          // ),
-                          // const SizedBox(width: 4),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // const Text(
-                                //   'Current address:',
-                                //   style: TextStyle(
-                                //     color: Colors.white54,
-                                //     fontSize: 10,
-                                //     fontWeight: FontWeight.w600,
-                                //   ),
-                                // ),
-                                Text(
-                                  _currentLatitude != null &&
-                                          _currentLongitude != null
-                                      ? 'Current address: $_currentAddress · '
-                                            'Lat: ${_currentLatitude!.toStringAsFixed(6)} · '
-                                            'Lng: ${_currentLongitude!.toStringAsFixed(6)}'
-                                      : _currentAddress,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          // Transform.translate(
+          //   offset: const Offset(0, -10),
+          //   child: Row(
+          //     children: [
+          //       Expanded(
+          //         child: Column(
+          //           crossAxisAlignment: CrossAxisAlignment.start,
+          //           children: [
+          //             // Row(
+          //             //   children: [
+          //             //     Text(
+          //             //       profile?.name.isNotEmpty == true
+          //             //           ? profile!.name
+          //             //           : 'Loading...',
+          //             //       maxLines: 1,
+          //             //       overflow: TextOverflow.ellipsis,
+          //             //       style: const TextStyle(
+          //             //         color: Colors.white,
+          //             //         fontSize: 18,
+          //             //         fontWeight: FontWeight.bold,
+          //             //       ),
+          //             //     ),
+          //             //   ],
+          //             // ),
+          //             // const SizedBox(width: 5),
+          //             // if (profile?.mobile.isNotEmpty == true) ...[
+          //             //   const SizedBox(height: 2),
+          //             //   Text(
+          //             //     profile!.mobile,
+          //             //     style: const TextStyle(
+          //             //       color: Colors.white70,
+          //             //       fontSize: 12,
+          //             //     ),
+          //             //   ),
+          //             // ],
+          //             if (profile?.address?.isNotEmpty == true ||
+          //                 profile?.city?.isNotEmpty == true ||
+          //                 profile?.pin?.isNotEmpty == true ||
+          //                 profile?.state?.isNotEmpty == true) ...[
+          //               const SizedBox(height: 2),
+          //               Text(
+          //                 'Profile address: ${[if (profile?.address?.isNotEmpty == true) profile!.address!, if (profile?.city?.isNotEmpty == true) profile!.city!, if (profile?.pin?.isNotEmpty == true) profile!.pin!, if (profile?.state?.isNotEmpty == true) profile!.state!].join(' - ')}',
+          //                 overflow: TextOverflow.ellipsis,
+          //                 style: const TextStyle(
+          //                   color: Colors.white70,
+          //                   fontSize: 12,
+          //                 ),
+          //               ),
+          //             ],
+          //             const SizedBox(height: 3),
+          //             Row(
+          //               children: [
+          //                 // const Icon(
+          //                 //   Icons.my_location,
+          //                 //   color: yellow,
+          //                 //   size: 13,
+          //                 // ),
+          //                 // const SizedBox(width: 4),
+          //                 Expanded(
+          //                   child: Column(
+          //                     crossAxisAlignment: CrossAxisAlignment.start,
+          //                     children: [
+          //                       // const Text(
+          //                       //   'Current address:',
+          //                       //   style: TextStyle(
+          //                       //     color: Colors.white54,
+          //                       //     fontSize: 10,
+          //                       //     fontWeight: FontWeight.w600,
+          //                       //   ),
+          //                       // ),
+          //                       Text(
+          //                         _currentLatitude != null &&
+          //                                 _currentLongitude != null
+          //                             ? 'Current address: $_currentAddress · '
+          //                                   'Lat: ${_currentLatitude!.toStringAsFixed(6)} · '
+          //                                   'Lng: ${_currentLongitude!.toStringAsFixed(6)}'
+          //                             : _currentAddress,
+          //                         maxLines: 2,
+          //                         overflow: TextOverflow.ellipsis,
+          //                         style: const TextStyle(
+          //                           color: Colors.white70,
+          //                           fontSize: 11,
+          //                         ),
+          //                       ),
+          //                     ],
+          //                   ),
+          //                 ),
+          //               ],
+          //             ),
+          //           ],
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
           // const SizedBox(height: 5),
 
           // TextField(
@@ -756,10 +982,7 @@ class _HomeScreenState extends State<HomeScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => Reschedule(
-          booking: booking,
-          amount: booking.amount,
-        ),
+        builder: (_) => Reschedule(booking: booking, amount: booking.amount),
       ),
     );
   }

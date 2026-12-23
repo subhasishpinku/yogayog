@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/bikescreen/bike_confirm_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/truckscreen/truck_confirm_screen.dart';
@@ -33,7 +34,7 @@ class ChooseTruckScreen extends StatefulWidget {
 class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
   static const Color blue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
-
+  static const black = AppColors.primaryMain;
   int selectedVehicle = 0;
   bool scheduleLater = false;
 
@@ -62,49 +63,56 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(context),
-
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-                children: [
-                  const SizedBox(height: 14),
-
-                  ...List.generate(
-                    vehicles.length,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _vehicleCard(index),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: _continueToConfirm,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: yellow,
-              foregroundColor: blue,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF2F2F7),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(context),
+      
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+                  children: [
+                    const SizedBox(height: 14),
+      
+                    ...List.generate(
+                      vehicles.length,
+                      (index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _vehicleCard(index),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            child: const Text(
-              'Continue →',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          child: SizedBox(
+            height: 52,
+            child: ElevatedButton(
+              onPressed: _continueToConfirm,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: yellow,
+                foregroundColor: blue,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text(
+                'Continue →',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
             ),
           ),
         ),

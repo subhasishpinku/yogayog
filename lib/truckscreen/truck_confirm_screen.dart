@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/Payment/Payment_wallet_Screen.dart';
 import 'package:yogayog/Payment/payment_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -46,7 +47,8 @@ class _TruckConfirmScreenState extends State<TruckConfirmScreen> {
   bool _isCheckingWallet = false;
   Timer? _dropDetailsTimer;
   bool _dropDetailsRedirected = false;
-
+  static const black = AppColors.primaryMain;
+ 
   @override
   void initState() {
     super.initState();
@@ -197,101 +199,108 @@ class _TruckConfirmScreenState extends State<TruckConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(context),
-
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 5),
-
-                    _buildSummaryCard(),
-
-                    const SizedBox(height: 10),
-
-                    _buildDropDetailsCard(),
-
-                    const SizedBox(height: 5),
-
-                    // const Text(
-                    //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
-                    //   style: TextStyle(
-                    //     color: Color(0xFF667085),
-                    //     fontSize: 11,
-                    //     fontWeight: FontWeight.bold,
-                    //     letterSpacing: .6,
-                    //   ),
-                    // ),
-
-                    // const SizedBox(height: 6),
-
-                    // TextField(
-                    //   controller: instructionController,
-                    //   maxLines: 1,
-                    //   decoration: InputDecoration(
-                    //     hintText: 'e.g. Call on arrival, leave at gate...',
-                    //     hintStyle: const TextStyle(
-                    //       color: Color(0xFF8A8F9C),
-                    //       fontSize: 14,
-                    //     ),
-                    //     filled: true,
-                    //     fillColor: Colors.white,
-                    //     contentPadding: const EdgeInsets.symmetric(
-                    //       horizontal: 16,
-                    //       vertical: 15,
-                    //     ),
-                    //     border: OutlineInputBorder(
-                    //       borderRadius: BorderRadius.circular(14),
-                    //       borderSide: BorderSide.none,
-                    //     ),
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 26),
-                    // _buildCommissionCard(),
-                    // const SizedBox(height: 12),
-                    // _buildDocumentNotice(),
-
-                    /*
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: _proceedToPayment,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: yellow,
-                          foregroundColor: blue,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),     
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF2F2F7),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(context),
+      
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 5),
+      
+                      _buildSummaryCard(),
+      
+                      const SizedBox(height: 10),
+      
+                      _buildDropDetailsCard(),
+      
+                      const SizedBox(height: 5),
+      
+                      // const Text(
+                      //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
+                      //   style: TextStyle(
+                      //     color: Color(0xFF667085),
+                      //     fontSize: 11,
+                      //     fontWeight: FontWeight.bold,
+                      //     letterSpacing: .6,
+                      //   ),
+                      // ),
+      
+                      // const SizedBox(height: 6),
+      
+                      // TextField(
+                      //   controller: instructionController,
+                      //   maxLines: 1,
+                      //   decoration: InputDecoration(
+                      //     hintText: 'e.g. Call on arrival, leave at gate...',
+                      //     hintStyle: const TextStyle(
+                      //       color: Color(0xFF8A8F9C),
+                      //       fontSize: 14,
+                      //     ),
+                      //     filled: true,
+                      //     fillColor: Colors.white,
+                      //     contentPadding: const EdgeInsets.symmetric(
+                      //       horizontal: 16,
+                      //       vertical: 15,
+                      //     ),
+                      //     border: OutlineInputBorder(
+                      //       borderRadius: BorderRadius.circular(14),
+                      //       borderSide: BorderSide.none,
+                      //     ),
+                      //   ),
+                      // ),
+                      // const SizedBox(height: 26),
+                      // _buildCommissionCard(),
+                      // const SizedBox(height: 12),
+                      // _buildDocumentNotice(),
+      
+                      /*
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: _proceedToPayment,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: yellow,
+                            foregroundColor: blue,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
                           ),
-                        ),
-                        child: const Text(
-                          'Proceed to Payment →',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                          child: const Text(
+                            'Proceed to Payment →',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    */
-                  ],
+                      */
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: _buildBookingActions(),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: _buildBookingActions(),
+        ),
       ),
     );
   }

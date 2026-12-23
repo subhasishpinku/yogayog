@@ -22,7 +22,7 @@ class _ProceedOdaBookingState extends State<ProceedOdaBooking> {
   static const _black = AppColors.primaryMain;
   static const _yellow = Color(0xFFFFC400);
   static const _pageBackground = Color(0xFFF4F4F8);
-
+ static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -31,69 +31,76 @@ class _ProceedOdaBookingState extends State<ProceedOdaBooking> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: _pageBackground,
-        body: Column(
-          children: [
-            _OdaHeader(pincode: widget.pincode, city: widget.city),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(7, 8, 7, 34),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _OdaCard(
-                      pincode: widget.pincode,
-                      city: widget.city,
-                      state: widget.state,
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(5, 15, 5, 10),
-                      child: Text(
-                        'Service Status',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+        child: Scaffold(
+          backgroundColor: _pageBackground,
+          body: Column(
+            children: [
+              _OdaHeader(pincode: widget.pincode, city: widget.city),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(7, 8, 7, 34),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _OdaCard(
+                        pincode: widget.pincode,
+                        city: widget.city,
+                        state: widget.state,
                       ),
-                    ),
-                    const _StatusCard(),
-                    const SizedBox(height: 12),
-                    const _SurchargeNotice(),
-                    const SizedBox(height: 26),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 57,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'ODA booking flow is ready to start.',
-                              ),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _yellow,
-                          foregroundColor: Colors.black,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          textStyle: const TextStyle(
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(5, 15, 5, 10),
+                        child: Text(
+                          'Service Status',
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        child: const Text('Proceed with ODA Booking →'),
                       ),
-                    ),
-                  ],
+                      const _StatusCard(),
+                      const SizedBox(height: 12),
+                      const _SurchargeNotice(),
+                      const SizedBox(height: 26),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 57,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'ODA booking flow is ready to start.',
+                                ),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _yellow,
+                            foregroundColor: Colors.black,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          child: const Text('Proceed with ODA Booking →'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

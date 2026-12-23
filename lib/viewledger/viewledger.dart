@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'dart:typed_data';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/viewledger_service.dart';
@@ -17,7 +18,7 @@ class Viewledger extends StatefulWidget {
 class _ViewledgerState extends State<Viewledger> {
   static const _blue = AppColors.primaryMain;
   static const _background = Color(0xFFF4F4FA);
-
+ static const black = AppColors.primaryMain;
   @override
   void initState() {
     super.initState();
@@ -28,28 +29,35 @@ class _ViewledgerState extends State<Viewledger> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                children: [
-                  _balanceSummary(),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Transaction History',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  _transactionCard(),
-                ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: _background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                  children: [
+                    _balanceSummary(),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Transaction History',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+                    _transactionCard(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

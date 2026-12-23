@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:yogayog/constants/app_colors.dart';
@@ -178,34 +179,41 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
     );
     controller.animateCamera(gmaps.CameraUpdate.newLatLngBounds(bounds, 55));
   }
-
+ static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: page,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _mapPanel(),
-                    _etaCard(),
-                    _riderCard(),
-                    _quickInfo(),
-                    _sectionTitle('Shipment Details'),
-                    _detailsCard(),
-                    _sectionTitle('Status Updates'),
-                    _timeline(),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: page,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _mapPanel(),
+                      _etaCard(),
+                      _riderCard(),
+                      _quickInfo(),
+                      _sectionTitle('Shipment Details'),
+                      _detailsCard(),
+                      _sectionTitle('Status Updates'),
+                      _timeline(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

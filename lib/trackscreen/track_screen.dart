@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 
 class TrackScreen extends StatefulWidget {
@@ -31,35 +32,42 @@ class TrackScreen extends StatefulWidget {
 
 class _TrackScreenState extends State<TrackScreen> {
   int selectedTab = 2;
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topHeader(),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-                children: [
-                  _riderCard(),
-                  const SizedBox(height: 12),
-                  _etaCard(),
-                  const SizedBox(height: 12),
-                  _stats(),
-                  const SizedBox(height: 15),
-                  const Text(
-                    'Status Updates',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _timeline(),
-                ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _topHeader(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+                  children: [
+                    _riderCard(),
+                    const SizedBox(height: 12),
+                    _etaCard(),
+                    const SizedBox(height: 12),
+                    _stats(),
+                    const SizedBox(height: 15),
+                    const Text(
+                      'Status Updates',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
+                    _timeline(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

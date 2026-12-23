@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 
 class HelpSupport extends StatefulWidget {
@@ -18,67 +19,74 @@ class _HelpSupportState extends State<HelpSupport> {
     'Can I cancel a booking?',
     'How long does delivery take?',
   ];
-
+ static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      appBar: AppBar(
-        backgroundColor: blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          tooltip: 'Back',
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        appBar: AppBar(
+          backgroundColor: blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            tooltip: 'Back',
+          ),
+          titleSpacing: 0,
+          title: const Text(
+            'Help & Support',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
-        titleSpacing: 0,
-        title: const Text(
-          'Help & Support',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            _welcomeCard(),
+            const SizedBox(height: 16),
+            const Text(
+              'How can we help you?',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _supportAction(
+                    Icons.chat_bubble_outline,
+                    'Live Chat',
+                    'Chat with us',
+                    _showMessage,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _supportAction(
+                    Icons.phone_outlined,
+                    'Call Us',
+                    'Speak to support',
+                    _showMessage,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Frequently Asked Questions',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            _faqCard(),
+            const SizedBox(height: 18),
+            _contactCard(),
+          ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          _welcomeCard(),
-          const SizedBox(height: 16),
-          const Text(
-            'How can we help you?',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _supportAction(
-                  Icons.chat_bubble_outline,
-                  'Live Chat',
-                  'Chat with us',
-                  _showMessage,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _supportAction(
-                  Icons.phone_outlined,
-                  'Call Us',
-                  'Speak to support',
-                  _showMessage,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Frequently Asked Questions',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          _faqCard(),
-          const SizedBox(height: 18),
-          _contactCard(),
-        ],
       ),
     );
   }

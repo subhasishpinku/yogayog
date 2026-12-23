@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/history_service.dart';
 import 'package:yogayog/dashboard/dashboard_scren.dart';
@@ -34,62 +35,69 @@ class PickupRescheduled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const blue = AppColors.primaryMain;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-      appBar: AppBar(
-        backgroundColor: blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 82,
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+   const black = AppColors.primaryMain;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F6FA),
+        appBar: AppBar(
+          backgroundColor: blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 82,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Pickup rescheduled',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                orderNo,
+                style: const TextStyle(fontSize: 12, color: Colors.white70),
+              ),
+            ],
+          ),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(6, 17, 6, 20),
           children: [
-            const Text(
-              'Pickup rescheduled',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            Text(
-              orderNo,
-              style: const TextStyle(fontSize: 12, color: Colors.white70),
+            _summaryCard(blue),
+            const SizedBox(height: 16),
+            _nextSteps(blue),
+            const SizedBox(height: 30),
+            SizedBox(
+              height: 49,
+              child: OutlinedButton(
+                onPressed: () {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const Dashboard()),
+                    (route) => false,
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: blue,
+                  side: const BorderSide(color: blue),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Back to Home',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
             ),
           ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(6, 17, 6, 20),
-        children: [
-          _summaryCard(blue),
-          const SizedBox(height: 16),
-          _nextSteps(blue),
-          const SizedBox(height: 30),
-          SizedBox(
-            height: 49,
-            child: OutlinedButton(
-              onPressed: () {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const Dashboard()),
-                  (route) => false,
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: blue,
-                side: const BorderSide(color: blue),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Back to Home',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/confirmorder/confirm_order.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/national_service.dart';
@@ -35,85 +36,92 @@ class _ChooseCourierInternationalState
         ? widget.approximateWeightKg
         : widget.volumetricWeightKg;
   }
-
+   static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            _shipmentSummary(),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(14),
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${widget.rates?.rates.length ?? 3} options available',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 13,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              _shipmentSummary(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(14),
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '${widget.rates?.rates.length ?? 3} options available',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 13,
+                          ),
                         ),
-                      ),
-                      const Text(
-                        'Cheapest first',
-                        style: TextStyle(
-                          color: Color(0xFF172786),
-                          fontWeight: FontWeight.bold,
+                        const Text(
+                          'Cheapest first',
+                          style: TextStyle(
+                            color: Color(0xFF172786),
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (widget.rates != null)
+                      ...widget.rates!.rates.asMap().entries.map(
+                        (entry) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _courierCard(
+                            name: entry.value.carrierName,
+                            code: entry.value.serviceMode,
+                            totalPrice: entry.value.price,
+                            color: _courierColor(entry.key),
+                            price: 'Rs ${entry.value.price.toStringAsFixed(2)}',
+                            delivery: entry.value.deliveryTime.isEmpty
+                                ? 'Delivery time unavailable'
+                                : entry.value.deliveryTime,
+                            note:
+                                'Zone ${widget.rates!.zone} • ${widget.rates!.distance.toStringAsFixed(2)} km',
+                            tags: [
+                              entry.value.serviceMode,
+                              'Prepaid',
+                              'Door Pickup',
+                            ],
+                            cheapest: entry.key == 0,
+                          ),
+                        ),
+                      )
+                    else ...[
+                      _courierCard(
+                        name: 'Delhivery',
+                        code: 'DLVRY',
+                        totalPrice: 298,
+                        color: const Color(0xFFFF424A),
+                        price: 'Rs 298',
+                        delivery: 'Delivery in 3-4 days',
+                        note: 'Real-time tracking included',
+                        tags: const ['Door Pickup', 'Door Delivery'],
+                        cheapest: true,
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
 
-                  if (widget.rates != null)
-                    ...widget.rates!.rates.asMap().entries.map(
-                      (entry) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _courierCard(
-                          name: entry.value.carrierName,
-                          code: entry.value.serviceMode,
-                          totalPrice: entry.value.price,
-                          color: _courierColor(entry.key),
-                          price: 'Rs ${entry.value.price.toStringAsFixed(2)}',
-                          delivery: entry.value.deliveryTime.isEmpty
-                              ? 'Delivery time unavailable'
-                              : entry.value.deliveryTime,
-                          note:
-                              'Zone ${widget.rates!.zone} • ${widget.rates!.distance.toStringAsFixed(2)} km',
-                          tags: [
-                            entry.value.serviceMode,
-                            'Prepaid',
-                            'Door Pickup',
-                          ],
-                          cheapest: entry.key == 0,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    _courierCard(
-                      name: 'Delhivery',
-                      code: 'DLVRY',
-                      totalPrice: 298,
-                      color: const Color(0xFFFF424A),
-                      price: 'Rs 298',
-                      delivery: 'Delivery in 3-4 days',
-                      note: 'Real-time tracking included',
-                      tags: const ['Door Pickup', 'Door Delivery'],
-                      cheapest: true,
-                    ),
+                    const SizedBox(height: 12),
+                    _infoBanner(),
                   ],
-
-                  const SizedBox(height: 12),
-                  _infoBanner(),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

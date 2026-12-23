@@ -237,7 +237,7 @@ class _BranchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 80,
+      height: 90,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -257,7 +257,7 @@ class _BranchHeader extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 7, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 5, 12, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

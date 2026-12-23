@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/history_service.dart';
 import 'package:yogayog/reschedule/pickup_rescheduled.dart';
@@ -70,135 +71,142 @@ class _ReschedulePickupState extends State<ReschedulePickup> {
     final day = date.day.toString().padLeft(2, '0');
     return '${date.year}-$month-$day';
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 82,
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: _background,
+        appBar: AppBar(
+          backgroundColor: _blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 82,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Reschedule pickup',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                _orderNo,
+                style: const TextStyle(fontSize: 12, color: Colors.white70),
+              ),
+            ],
+          ),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(8, 18, 8, 20),
           children: [
             const Text(
-              'Reschedule pickup',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              'Select a new date',
+              style: TextStyle(
+                color: Color(0xFF667085),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            Text(
-              _orderNo,
-              style: const TextStyle(fontSize: 12, color: Colors.white70),
+            const SizedBox(height: 7),
+            _dateCard(
+              0,
+              _shortDay(_firstPickupDate),
+              _fullDate(_firstPickupDate),
+              'Available slots until 8:00 PM',
+            ),
+            const SizedBox(height: 9),
+            _dateCard(
+              1,
+              _shortDay(_secondPickupDate),
+              _fullDate(_secondPickupDate),
+              'All day availability',
+            ),
+            const SizedBox(height: 9),
+            _dateCard(
+              2,
+              _shortDay(_thirdPickupDate),
+              _fullDate(_thirdPickupDate),
+              'All day availability',
+            ),
+            const SizedBox(height: 17),
+            const Text(
+              'Available time slots',
+              style: TextStyle(
+                color: Color(0xFF667085),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 7),
+            GridView.count(
+              crossAxisCount: 2,
+              crossAxisSpacing: 9,
+              mainAxisSpacing: 9,
+              childAspectRatio: 1.9,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _slotCard(0, '10–10:30 AM', 'Recommended'),
+                _slotCard(1, '12–12:30 PM', 'Selected'),
+                _slotCard(2, '4–4:30 PM', 'Available'),
+                _slotCard(3, '7:30–8 PM', 'Available'),
+              ],
+            ),
+            const SizedBox(height: 13),
+            Container(
+              padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF5CC),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Rescheduling is free.',
+                    style: TextStyle(
+                      color: Color(0xFF735A00),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Driver assignment will be refreshed after confirmation.',
+                    style: TextStyle(color: Color(0xFF735A00), fontSize: 10),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(8, 18, 8, 20),
-        children: [
-          const Text(
-            'Select a new date',
-            style: TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 7),
-          _dateCard(
-            0,
-            _shortDay(_firstPickupDate),
-            _fullDate(_firstPickupDate),
-            'Available slots until 8:00 PM',
-          ),
-          const SizedBox(height: 9),
-          _dateCard(
-            1,
-            _shortDay(_secondPickupDate),
-            _fullDate(_secondPickupDate),
-            'All day availability',
-          ),
-          const SizedBox(height: 9),
-          _dateCard(
-            2,
-            _shortDay(_thirdPickupDate),
-            _fullDate(_thirdPickupDate),
-            'All day availability',
-          ),
-          const SizedBox(height: 17),
-          const Text(
-            'Available time slots',
-            style: TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 7),
-          GridView.count(
-            crossAxisCount: 2,
-            crossAxisSpacing: 9,
-            mainAxisSpacing: 9,
-            childAspectRatio: 1.9,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _slotCard(0, '10–10:30 AM', 'Recommended'),
-              _slotCard(1, '12–12:30 PM', 'Selected'),
-              _slotCard(2, '4–4:30 PM', 'Available'),
-              _slotCard(3, '7:30–8 PM', 'Available'),
-            ],
-          ),
-          const SizedBox(height: 13),
-          Container(
-            padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF5CC),
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Rescheduling is free.',
-                  style: TextStyle(
-                    color: Color(0xFF735A00),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(8, 11, 8, 10),
+          child: SizedBox(
+            height: 48,
+            child: ElevatedButton(
+              onPressed: _reviewPickup,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _blue,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                SizedBox(height: 2),
-                Text(
-                  'Driver assignment will be refreshed after confirmation.',
-                  style: TextStyle(color: Color(0xFF735A00), fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(8, 11, 8, 10),
-        child: SizedBox(
-          height: 48,
-          child: ElevatedButton(
-            onPressed: _reviewPickup,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _blue,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
               ),
-            ),
-            child: const Text(
-              'Review new pickup time →',
-              style: TextStyle(fontWeight: FontWeight.w800),
+              child: const Text(
+                'Review new pickup time →',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ),
         ),

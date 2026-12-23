@@ -143,69 +143,75 @@ class _HistoryScreenState extends State<HistoryScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              // _orderTabs(),
-              // _searchBox(),
-           Padding(
-            padding: const EdgeInsets.only(left: 20, top: 20),
-            child: SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: _visibleFilterCount < filters.length
-                    ? _visibleFilterCount
-                    : filters.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, index) {
-                  final active = selectedFilter == index;
-                  final label = filters[index].label;
-                  return KeyedSubtree(
-                    key: _filterKeys.putIfAbsent(label, GlobalKey.new),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedFilter = index;
-                          if (index == 3) {
-                            _visibleFilterCount = filters.length;
-                          } else if (index < 3) {
-                            _visibleFilterCount = 4;
-                          }
-                        });
-                        _loadFilter(filters[index]);
-                        _scrollToFilter(label);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? const Color(0xFF3B47A2)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: active
-                                ? Colors.white
-                                : const Color(0xFF172786),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+          child: Container(
+            color: Colors.white,
+
+            child: Column(
+              children: [
+                _header(),
+                // _orderTabs(),
+                // _searchBox(),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20, top: 20),
+                  child: SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _visibleFilterCount < filters.length
+                          ? _visibleFilterCount
+                          : filters.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, index) {
+                        final active = selectedFilter == index;
+                        final label = filters[index].label;
+                        return KeyedSubtree(
+                          key: _filterKeys.putIfAbsent(label, GlobalKey.new),
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                selectedFilter = index;
+                                if (index == 3) {
+                                  _visibleFilterCount = filters.length;
+                                } else if (index < 3) {
+                                  _visibleFilterCount = 4;
+                                }
+                              });
+                              _loadFilter(filters[index]);
+                              _scrollToFilter(label);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 15,
+                              ),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? const Color(0xFF3B47A2)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  color: active
+                                      ? Colors.white
+                                      : const Color(0xFF172786),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
+                  ),
+                ),
+                Expanded(child: _buildBookings()),
+              ],
             ),
-          ),
-              Expanded(child: _buildBookings()),
-            ],
           ),
         ),
       ),
@@ -434,7 +440,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Text(
             '$label ($count)',
             style: TextStyle(
-              color: selected ? const Color.fromARGB(255, 56, 55, 55) : Colors.white,
+              color: selected
+                  ? const Color.fromARGB(255, 56, 55, 55)
+                  : Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -712,8 +720,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
           _searchBox(),
           const SizedBox(height: 10),
           _orderTabs(),
-
-        
         ],
       ),
     );

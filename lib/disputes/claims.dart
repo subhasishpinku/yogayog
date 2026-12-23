@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/dashboard/dashboard_scren.dart';
@@ -71,119 +72,126 @@ class _ClaimsState extends State<Claims> {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 86,
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: _background,
+        appBar: AppBar(
+          backgroundColor: _blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 86,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Review your claim',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              SizedBox(height: 3),
+              Text(
+                '${widget.orderNo} · ${widget.issue}',
+                style: TextStyle(fontSize: 12, color: Colors.white70),
+              ),
+            ],
+          ),
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 17, 14, 22),
           children: [
-            Text(
-              'Review your claim',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            const Text(
+              'Add evidence',
+              style: TextStyle(
+                color: Color(0xFF667085),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            SizedBox(height: 3),
-            Text(
-              '${widget.orderNo} · ${widget.issue}',
-              style: TextStyle(fontSize: 12, color: Colors.white70),
+            const SizedBox(height: 8),
+            _evidenceCard(
+              icon: Icons.photo_camera_outlined,
+              title: 'Photos of the package',
+              subtitle: _photos.isEmpty
+                  ? 'Up to 5 JPG, PNG or HEIC files'
+                  : '${_photos.length} photo${_photos.length == 1 ? '' : 's'} added',
+              onAdd: _addPhoto,
             ),
+            const SizedBox(height: 9),
+            _evidenceCard(
+              icon: Icons.videocam_outlined,
+              title: 'Video (optional)',
+              subtitle: _video != null
+                  ? '1 video added'
+                  : 'Show damage clearly, up to 5 seconds',
+              onAdd: _addVideo,
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.fromLTRB(13, 13, 13, 11),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9ECFF),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Refund preference',
+                    style: TextStyle(
+                      color: _blue,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Once approved, ₹${widget.amount.toStringAsFixed(0)} will be returned to the\noriginal payment method in 5–7 business days.',
+                    style: TextStyle(color: _blue, fontSize: 12, height: 1.45),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 17),
+            const Text(
+              'Claim summary',
+              style: TextStyle(
+                color: Color(0xFF667085),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 7),
+            _summaryCard(),
           ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 17, 14, 22),
-        children: [
-          const Text(
-            'Add evidence',
-            style: TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(14, 11, 14, 10),
+          child: ElevatedButton(
+            onPressed: _submitClaim,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _blue,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          _evidenceCard(
-            icon: Icons.photo_camera_outlined,
-            title: 'Photos of the package',
-            subtitle: _photos.isEmpty
-                ? 'Up to 5 JPG, PNG or HEIC files'
-                : '${_photos.length} photo${_photos.length == 1 ? '' : 's'} added',
-            onAdd: _addPhoto,
-          ),
-          const SizedBox(height: 9),
-          _evidenceCard(
-            icon: Icons.videocam_outlined,
-            title: 'Video (optional)',
-            subtitle: _video != null
-                ? '1 video added'
-                : 'Show damage clearly, up to 5 seconds',
-            onAdd: _addVideo,
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.fromLTRB(13, 13, 13, 11),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE9ECFF),
-              borderRadius: BorderRadius.circular(13),
+            child: const Text(
+              'Submit claim',
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Refund preference',
-                  style: TextStyle(
-                    color: _blue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Once approved, ₹${widget.amount.toStringAsFixed(0)} will be returned to the\noriginal payment method in 5–7 business days.',
-                  style: TextStyle(color: _blue, fontSize: 12, height: 1.45),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 17),
-          const Text(
-            'Claim summary',
-            style: TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 7),
-          _summaryCard(),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(14, 11, 14, 10),
-        child: ElevatedButton(
-          onPressed: _submitClaim,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _blue,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          child: const Text(
-            'Submit claim',
-            style: TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
       ),

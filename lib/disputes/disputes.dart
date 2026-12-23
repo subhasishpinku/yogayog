@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/disputes/claims.dart';
 import 'package:yogayog/disputes/provider/disputes_provider.dart';
@@ -54,169 +55,176 @@ class _DisputesState extends State<Disputes> {
     const issueCodes = ['item_mismatch', 'not_received_shipment', 'damaged'];
     final selectedIssue = issueNames[_selectedIssue];
     final selectedIssueCode = issueCodes[_selectedIssue];
-
-    return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 88,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Help with an order',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            SizedBox(height: 3),
-            Text(
-              'Choose an issue to start a claim',
-              style: TextStyle(fontSize: 12, color: Colors.white70),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(9, 15, 9, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _orderCard(),
-            const SizedBox(height: 15),
-            _protectionMessage(),
-            const SizedBox(height: 38),
-            _issueCard(
-              0,
-              Icons.inventory_2_outlined,
-              'Package issue',
-              'Damaged, missing or wrong item',
-            ),
-            const SizedBox(height: 8),
-            _issueCard(
-              1,
-              Icons.watch_later_outlined,
-              'Delivery issue',
-              'Late, not delivered or wrong address',
-            ),
-            const SizedBox(height: 8),
-            _issueCard(
-              2,
-              Icons.currency_rupee,
-              'Payment & refund',
-              'Charged twice, cancellation or refund status',
-            ),
-            const SizedBox(height: 17),
-            const Text(
-              'Tell us briefly',
-              style: TextStyle(
-                color: _blue,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+    const black = AppColors.primaryMain;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: _background,
+        appBar: AppBar(
+          backgroundColor: _blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 88,
+          leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          ),
+          title: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Help with an order',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
-            ),
-            const SizedBox(height: 7),
-            TextField(
-              controller: _detailsController,
-              maxLines: 3,
-              decoration: InputDecoration(
-                hintText: 'Describe what happened...',
-                hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.all(13),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE1E4EC)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE1E4EC)),
+              SizedBox(height: 3),
+              Text(
+                'Choose an issue to start a claim',
+                style: TextStyle(fontSize: 12, color: Colors.white70),
+              ),
+            ],
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(9, 15, 9, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _orderCard(),
+              const SizedBox(height: 15),
+              _protectionMessage(),
+              const SizedBox(height: 38),
+              _issueCard(
+                0,
+                Icons.inventory_2_outlined,
+                'Package issue',
+                'Damaged, missing or wrong item',
+              ),
+              const SizedBox(height: 8),
+              _issueCard(
+                1,
+                Icons.watch_later_outlined,
+                'Delivery issue',
+                'Late, not delivered or wrong address',
+              ),
+              const SizedBox(height: 8),
+              _issueCard(
+                2,
+                Icons.currency_rupee,
+                'Payment & refund',
+                'Charged twice, cancellation or refund status',
+              ),
+              const SizedBox(height: 17),
+              const Text(
+                'Tell us briefly',
+                style: TextStyle(
+                  color: _blue,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(9, 7, 9, 9),
-        child: ElevatedButton(
-          onPressed: () async {
-            if (!isDelivered) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'You can continue after the order is delivered.',
+              const SizedBox(height: 7),
+              TextField(
+                controller: _detailsController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Describe what happened...',
+                  hintStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.all(13),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE1E4EC)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE1E4EC)),
                   ),
                 ),
-              );
-              return;
-            }
-
-            if (selectedIssue == 'Payment & refund') {
-              final id = int.tryParse(
-                widget.orderId.isEmpty ? widget.orderNo : widget.orderId,
-              );
-              if (id == null) {
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(9, 7, 9, 9),
+          child: ElevatedButton(
+            onPressed: () async {
+              if (!isDelivered) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Order ID is unavailable')),
+                  const SnackBar(
+                    content: Text(
+                      'You can continue after the order is delivered.',
+                    ),
+                  ),
                 );
                 return;
               }
-
-              final submitted = await _provider.submitIssue(
-                orderId: id,
-                issue: selectedIssueCode,
-                description: _detailsController.text.trim().isEmpty
-                    ? 'Issue submitted from the app'
-                    : _detailsController.text.trim(),
-                photos: const [],
-              );
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    submitted
-                        ? 'Payment issue submitted successfully'
-                        : (_provider.errorMessage ??
-                              'Unable to submit payment issue'),
+      
+              if (selectedIssue == 'Payment & refund') {
+                final id = int.tryParse(
+                  widget.orderId.isEmpty ? widget.orderNo : widget.orderId,
+                );
+                if (id == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Order ID is unavailable')),
+                  );
+                  return;
+                }
+      
+                final submitted = await _provider.submitIssue(
+                  orderId: id,
+                  issue: selectedIssueCode,
+                  description: _detailsController.text.trim().isEmpty
+                      ? 'Issue submitted from the app'
+                      : _detailsController.text.trim(),
+                  photos: const [],
+                );
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      submitted
+                          ? 'Payment issue submitted successfully'
+                          : (_provider.errorMessage ??
+                                'Unable to submit payment issue'),
+                    ),
+                  ),
+                );
+                return;
+              }
+      
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => Claims(
+                    orderNo: widget.orderNo,
+                    orderId: widget.orderId.isEmpty
+                        ? widget.orderNo
+                        : widget.orderId,
+                    issue: selectedIssueCode,
+                    description: _detailsController.text.trim(),
+                    amount: widget.amount,
                   ),
                 ),
               );
-              return;
-            }
-
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => Claims(
-                  orderNo: widget.orderNo,
-                  orderId: widget.orderId.isEmpty
-                      ? widget.orderNo
-                      : widget.orderId,
-                  issue: selectedIssueCode,
-                  description: _detailsController.text.trim(),
-                  amount: widget.amount,
-                ),
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _blue,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _blue,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
             ),
-          ),
-          child: Text(
-            isDelivered ? 'Continue to evidence →' : 'Available after delivery',
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            child: Text(
+              isDelivered ? 'Continue to evidence →' : 'Available after delivery',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ),
       ),

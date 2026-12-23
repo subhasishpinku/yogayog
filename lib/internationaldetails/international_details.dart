@@ -2896,342 +2896,350 @@ class _InternationalDetailsState extends State<InternationalDetails> {
   }
   static const Color blue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      // appBar: AppBar(
-      //   backgroundColor: const Color(0xFFF4F4FA),
-      //   elevation: 0,
-      //   foregroundColor: Colors.black,
-      //   title: const Text(
-      //     'International Export Details',
-      //     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      //   ),
-      // ),
-      body: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-              child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),  
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        // appBar: AppBar(
+        //   backgroundColor: const Color(0xFFF4F4FA),
+        //   elevation: 0,
+        //   foregroundColor: Colors.black,
+        //   title: const Text(
+        //     'International Export Details',
+        //     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        //   ),
+        // ),
+        body: Column(
           children: [
-            _locationCard(),
-            const SizedBox(height: 10),
-            if (pickupLatitude != null &&
-                pickupLongitude != null &&
-                dropLatitude != null &&
-                dropLongitude != null) ...[
-              const SizedBox(height: 6),
-              _buildRouteMap(),
-            ],
-
-            // SizedBox(
-            //   width: double.infinity,
-            //   child: OutlinedButton.icon(
-            //     onPressed: _openAddressDetails,
-            //     icon: const Icon(Icons.location_on_outlined),
-            //     label: const Text('Delivery Address'),
-            //     style: OutlinedButton.styleFrom(
-            //       foregroundColor: const Color(0xFF17249B),
-            //       padding: const EdgeInsets.symmetric(vertical: 14),
-            //       side: const BorderSide(color: Color(0xFF17249B)),
-            //       shape: RoundedRectangleBorder(
-            //         borderRadius: BorderRadius.circular(14),
-            //       ),
-            //     ),
-            //   ),
-            // ),
-            // SizedBox(height: 10),
-            // ignore: dead_code
-            if (false) ...[
-              _label('DELIVERY ADDRESS'),
-              _textField(
-                controller: addressController,
-                hintText: 'Full address',
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _textField(
-                      controller: pickupHouseNumberController,
-                      hintText: 'Pickup housing no.',
-                      key: const ValueKey('pickup_housing_no'),
-                      onChanged: (value) {
-                        pickupHouseNumber = value;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _textField(
-                      controller: deliveryHouseNumberController,
-                      hintText: 'Drop housing no.',
-                      key: const ValueKey('drop_housing_no'),
-                      onChanged: (value) {
-                        dropHouseNumber = value;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-
-              _label('APPROX. WEIGHT (KG)'),
-              _textField(
-                controller: approximateWeightController,
-                hintText: 'e.g. 2.5',
-                keyboardType: TextInputType.number,
-              ),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('DROP COUNTRY'),
-                        _textField(
-                          controller: countryController,
-                          hintText: 'Country',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('DROP CITY'),
-                        _textField(
-                          controller: cityController,
-                          hintText: 'City',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('PICKUP PIN'),
-                        _textField(
-                          controller: pickupPinController,
-                          hintText: 'Pickup PIN',
-                          keyboardType: TextInputType.number,
-                          readOnly: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('DROP PIN'),
-                        _textField(
-                          controller: pinController,
-                          hintText: 'Drop PIN',
-                          keyboardType: TextInputType.number,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-
-            // SizedBox(
-            //   width: double.infinity,
-            //   child: OutlinedButton.icon(
-            //     onPressed: _openPackageDetails,
-            //     icon: const Icon(Icons.inventory_2_outlined),
-            //     label: const Text('Select Your Package'),
-            //     style: OutlinedButton.styleFrom(
-            //       foregroundColor: const Color(0xFF17249B),
-            //       padding: const EdgeInsets.symmetric(vertical: 14),
-            //       side: const BorderSide(color: Color(0xFF17249B)),
-            //       shape: RoundedRectangleBorder(
-            //         borderRadius: BorderRadius.circular(14),
-            //       ),
-            //     ),
-            //   ),
-            // ),
-
-            // ignore: dead_code
-            if (false) ...[
-              InkWell(
-                onTap: _openPackageDetails,
-                borderRadius: BorderRadius.circular(8),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    'Select Your Package',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF17249B),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _packageTypeCard(
-                      title: 'Document',
-                      icon: Icons.mail_outline,
-                      packageType: 'Document',
-                    ),
-                  ),
-                  const SizedBox(width: 18),
-                  Expanded(
-                    child: _packageTypeCard(
-                      title: 'Non-document',
-                      icon: Icons.inventory_2_outlined,
-                      packageType: 'Non-document',
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 22),
-
-              const Text(
-                'Select Package Size',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 8),
-
-              Wrap(
-                spacing: 8,
-                children: [
-                  _packageSizeChip('0 - 500g'),
-                  _packageSizeChip('500g - 1kg'),
-                  _packageSizeChip('Greater than 1kg'),
-                ],
-              ),
-
-              const SizedBox(height: 18),
-
-              const Text(
-                'Enter Package Details',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-
+            _buildHeader(context),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _locationCard(),
               const SizedBox(height: 10),
-
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 190,
+              if (pickupLatitude != null &&
+                  pickupLongitude != null &&
+                  dropLatitude != null &&
+                  dropLongitude != null) ...[
+                const SizedBox(height: 6),
+                _buildRouteMap(),
+              ],
+      
+              // SizedBox(
+              //   width: double.infinity,
+              //   child: OutlinedButton.icon(
+              //     onPressed: _openAddressDetails,
+              //     icon: const Icon(Icons.location_on_outlined),
+              //     label: const Text('Delivery Address'),
+              //     style: OutlinedButton.styleFrom(
+              //       foregroundColor: const Color(0xFF17249B),
+              //       padding: const EdgeInsets.symmetric(vertical: 14),
+              //       side: const BorderSide(color: Color(0xFF17249B)),
+              //       shape: RoundedRectangleBorder(
+              //         borderRadius: BorderRadius.circular(14),
+              //       ),
+              //     ),
+              //   ),
+              // ),
+              // SizedBox(height: 10),
+              // ignore: dead_code
+              if (false) ...[
+                _label('DELIVERY ADDRESS'),
+                _textField(
+                  controller: addressController,
+                  hintText: 'Full address',
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _textField(
+                        controller: pickupHouseNumberController,
+                        hintText: 'Pickup housing no.',
+                        key: const ValueKey('pickup_housing_no'),
+                        onChanged: (value) {
+                          pickupHouseNumber = value;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _textField(
+                        controller: deliveryHouseNumberController,
+                        hintText: 'Drop housing no.',
+                        key: const ValueKey('drop_housing_no'),
+                        onChanged: (value) {
+                          dropHouseNumber = value;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+      
+                _label('APPROX. WEIGHT (KG)'),
+                _textField(
+                  controller: approximateWeightController,
+                  hintText: 'e.g. 2.5',
+                  keyboardType: TextInputType.number,
+                ),
+      
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _label('DROP COUNTRY'),
+                          _textField(
+                            controller: countryController,
+                            hintText: 'Country',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _label('DROP CITY'),
+                          _textField(
+                            controller: cityController,
+                            hintText: 'City',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+      
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _label('PICKUP PIN'),
+                          _textField(
+                            controller: pickupPinController,
+                            hintText: 'Pickup PIN',
+                            keyboardType: TextInputType.number,
+                            readOnly: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _label('DROP PIN'),
+                          _textField(
+                            controller: pinController,
+                            hintText: 'Drop PIN',
+                            keyboardType: TextInputType.number,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+      
+              // SizedBox(
+              //   width: double.infinity,
+              //   child: OutlinedButton.icon(
+              //     onPressed: _openPackageDetails,
+              //     icon: const Icon(Icons.inventory_2_outlined),
+              //     label: const Text('Select Your Package'),
+              //     style: OutlinedButton.styleFrom(
+              //       foregroundColor: const Color(0xFF17249B),
+              //       padding: const EdgeInsets.symmetric(vertical: 14),
+              //       side: const BorderSide(color: Color(0xFF17249B)),
+              //       shape: RoundedRectangleBorder(
+              //         borderRadius: BorderRadius.circular(14),
+              //       ),
+              //     ),
+              //   ),
+              // ),
+      
+              // ignore: dead_code
+              if (false) ...[
+                InkWell(
+                  onTap: _openPackageDetails,
+                  borderRadius: BorderRadius.circular(8),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'Number of Total Pieces :',
+                      'Select Your Package',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: Color(0xFF17249B),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: _textField(
-                      controller: piecesController,
-                      hintText: '1',
-                      keyboardType: TextInputType.number,
-                      onChanged: _onPiecesChanged,
+                ),
+      
+                const SizedBox(height: 8),
+      
+                Row(
+                  children: [
+                    Expanded(
+                      child: _packageTypeCard(
+                        title: 'Document',
+                        icon: Icons.mail_outline,
+                        packageType: 'Document',
+                      ),
                     ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(
-                    width: 190,
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 14),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: _packageTypeCard(
+                        title: 'Non-document',
+                        icon: Icons.inventory_2_outlined,
+                        packageType: 'Non-document',
+                      ),
+                    ),
+                  ],
+                ),
+      
+                const SizedBox(height: 22),
+      
+                const Text(
+                  'Select Package Size',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+      
+                const SizedBox(height: 8),
+      
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    _packageSizeChip('0 - 500g'),
+                    _packageSizeChip('500g - 1kg'),
+                    _packageSizeChip('Greater than 1kg'),
+                  ],
+                ),
+      
+                const SizedBox(height: 18),
+      
+                const Text(
+                  'Enter Package Details',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+      
+                const SizedBox(height: 10),
+      
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 190,
                       child: Text(
-                        'Approximate Weight (KG) :',
+                        'Number of Total Pieces :',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _textField(
-                          controller: approximateWeightController,
-                          hintText: 'e.g., 2.5',
-                          keyboardType: TextInputType.number,
+                    Expanded(
+                      child: _textField(
+                        controller: piecesController,
+                        hintText: '1',
+                        keyboardType: TextInputType.number,
+                        onChanged: _onPiecesChanged,
+                      ),
+                    ),
+                  ],
+                ),
+      
+                const SizedBox(height: 8),
+      
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(
+                      width: 190,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 14),
+                        child: Text(
+                          'Approximate Weight (KG) :',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        if (selectedPackageSize != 'Greater than 1kg')
-                          Padding(
-                            padding: const EdgeInsets.only(left: 4, top: 4),
-                            child: Text(
-                              '💡 Weight set to ${approximateWeightController.text}kg for this size',
-                              style: const TextStyle(
-                                color: Color(0xFF536078),
-                                fontSize: 12,
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _textField(
+                            controller: approximateWeightController,
+                            hintText: 'e.g., 2.5',
+                            keyboardType: TextInputType.number,
+                          ),
+                          if (selectedPackageSize != 'Greater than 1kg')
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4, top: 4),
+                              child: Text(
+                                '💡 Weight set to ${approximateWeightController.text}kg for this size',
+                                style: const TextStyle(
+                                  color: Color(0xFF536078),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
+                ),
+      
+                if (selectedPackageType == 'Non-document') ...[
+                  const SizedBox(height: 16),
+                  _packageBoxesWidget(),
                 ],
-              ),
-
-              if (selectedPackageType == 'Non-document') ...[
-                const SizedBox(height: 16),
-                _packageBoxesWidget(),
               ],
             ],
+                ),
+              ),
+            ),
           ],
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SizedBox(
+            height: 57,
+            child: ElevatedButton(
+              onPressed: () => _openPackageDetails(reviewOnSave: true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFFC400),
+                foregroundColor: const Color(0xFF101B8F),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: SizedBox(
-          height: 57,
-          child: ElevatedButton(
-            onPressed: () => _openPackageDetails(reviewOnSave: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC400),
-              foregroundColor: const Color(0xFF101B8F),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+              child: const Text(
+                'Next →',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
-            ),
-            child: const Text(
-              'Next →',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
         ),

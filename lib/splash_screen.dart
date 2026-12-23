@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/OnboardingScreen/onboarding_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -17,6 +18,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _logoScale;
   late final Animation<double> _logoOpacity;
 
+ static const black = AppColors.primaryMain;
   @override
   void initState() {
     super.initState();
@@ -58,63 +60,70 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primaryMain,
-      body: Stack(
-        children: [
-          Positioned(top: 90, right: 35, child: _circle(70)),
-          Positioned(bottom: 180, left: 30, child: _circle(65)),
-          Positioned(bottom: 80, right: -10, child: _circle(90)),
-
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FadeTransition(
-                  opacity: _logoOpacity,
-                  child: ScaleTransition(
-                    scale: _logoScale,
-                    child: Image.asset('assets/images/logo.png', height: 90),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'COURIER PVT. LIMITED',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 15,
-                    letterSpacing: 2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 40),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.primaryMain,
+        body: Stack(
+          children: [
+            Positioned(top: 90, right: 35, child: _circle(70)),
+            Positioned(bottom: 180, left: 30, child: _circle(65)),
+            Positioned(bottom: 80, right: -10, child: _circle(90)),
+      
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    width: 30,
-                    height: 30,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      color: AppColors.yellow,
+                  FadeTransition(
+                    opacity: _logoOpacity,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: Image.asset('assets/images/logo.png', height: 90),
                     ),
                   ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Loading...',
-                    style: TextStyle(color: Colors.white60, fontSize: 16),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'COURIER PVT. LIMITED',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 15,
+                      letterSpacing: 2,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+      
+            const Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 80),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: AppColors.yellow,
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      'Loading...',
+                      style: TextStyle(color: Colors.white60, fontSize: 16),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

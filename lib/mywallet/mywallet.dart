@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/addmoney/addmoney.dart';
 import 'package:yogayog/bookscreen/book_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -19,31 +20,38 @@ class MyWallet extends StatefulWidget {
 class _MyWalletState extends State<MyWallet> {
   static const _blue = AppColors.primaryMain;
   static const _pageBackground = Color(0xFFF4F4FA);
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _pageBackground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                children: [
-                  _balanceCard(),
-                  const SizedBox(height: 14),
-                  _summaryCards(),
-                  const SizedBox(height: 16),
-                  _sectionHeader(),
-                  const SizedBox(height: 10),
-                  _transactionCard(),
-                ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: _pageBackground,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                  children: [
+                    _balanceCard(),
+                    const SizedBox(height: 14),
+                    _summaryCards(),
+                    const SizedBox(height: 16),
+                    _sectionHeader(),
+                    const SizedBox(height: 10),
+                    _transactionCard(),
+                  ],
+                ),
               ),
-            ),
-            // _bottomNavigation(),
-          ],
+              // _bottomNavigation(),
+            ],
+          ),
         ),
       ),
     );

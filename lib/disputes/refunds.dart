@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/disputes/provider/disputes_provider.dart';
 
@@ -39,72 +40,79 @@ class _RefundsState extends State<Refunds> {
       _errorMessage = _provider.errorMessage;
     });
   }
-
+ static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-
-      appBar: AppBar(
-        backgroundColor: _blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        toolbarHeight: 84,
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          icon: const Icon(Icons.arrow_back, size: 18),
-        ),
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'My claims',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            SizedBox(height: 3),
-            Text(
-              'Track every support request',
-              style: TextStyle(fontSize: 12, color: Colors.white70),
-            ),
-          ],
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(6, 14, 6, 20),
-        children: [
-          Row(
+      child: Scaffold(
+        backgroundColor: _background,
+      
+        appBar: AppBar(
+          backgroundColor: _blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          toolbarHeight: 84,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back, size: 18),
+          ),
+          title: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _tabButton('Open (${_openCount()})', 0),
-              const SizedBox(width: 7),
-              _tabButton('Resolved (${_resolvedCount()})', 1),
+              Text(
+                'My claims',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              SizedBox(height: 3),
+              Text(
+                'Track every support request',
+                style: TextStyle(fontSize: 12, color: Colors.white70),
+              ),
             ],
           ),
-          const SizedBox(height: 15),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_errorMessage != null)
-            _emptyCard(_errorMessage!)
-          else
-            ...(_claimsForSelectedTab().isEmpty
-                ? <Widget>[
-                    _emptyCard(
-                      _selectedTab == 0
-                          ? 'No open claims yet'
-                          : 'No resolved claims yet',
-                    ),
-                  ]
-                : _claimsForSelectedTab()
-                      .map(
-                        (claim) => Padding(
-                          padding: const EdgeInsets.only(bottom: 11),
-                          child: _apiClaimCard(claim),
-                        ),
-                      )
-                      .toList()),
-        ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(6, 14, 6, 20),
+          children: [
+            Row(
+              children: [
+                _tabButton('Open (${_openCount()})', 0),
+                const SizedBox(width: 7),
+                _tabButton('Resolved (${_resolvedCount()})', 1),
+              ],
+            ),
+            const SizedBox(height: 15),
+            if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_errorMessage != null)
+              _emptyCard(_errorMessage!)
+            else
+              ...(_claimsForSelectedTab().isEmpty
+                  ? <Widget>[
+                      _emptyCard(
+                        _selectedTab == 0
+                            ? 'No open claims yet'
+                            : 'No resolved claims yet',
+                      ),
+                    ]
+                  : _claimsForSelectedTab()
+                        .map(
+                          (claim) => Padding(
+                            padding: const EdgeInsets.only(bottom: 11),
+                            child: _apiClaimCard(claim),
+                          ),
+                        )
+                        .toList()),
+          ],
+        ),
       ),
     );
   }

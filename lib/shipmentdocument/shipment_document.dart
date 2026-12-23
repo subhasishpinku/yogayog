@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/paperworkrequired/provider/paperwork_required_provider.dart';
 import 'package:yogayog/shipmentdocument/provider/shipmentdocumentprovider.dart';
 
@@ -56,21 +58,28 @@ class _ShipmentDocumentState extends State<ShipmentDocument> {
       true,
     ),
   ];
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          _ShipmentHeader(orderId: widget.orderId),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [_shipmentSummaryCard(), ..._documentSections()],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            _ShipmentHeader(orderId: widget.orderId),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [_shipmentSummaryCard(), ..._documentSections()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

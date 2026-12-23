@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:yogayog/CutOffTime/cut_of_time.dart';
 import 'package:yogayog/branchaddresses/branchaddresses.dart';
+import 'package:yogayog/branchaddresses/provider/branchaddresses_provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/contactpersons/contactpersons.dart';
 import 'package:yogayog/disputes/refunds.dart';
@@ -9,6 +12,7 @@ import 'package:yogayog/nearesthub/nearesthub.dart';
 import 'package:yogayog/paperworkrequired/paperwork_required.dart';
 import 'package:yogayog/pincodecheck/check_pin.dart';
 import 'package:yogayog/reschedule/pickup_rescheduled.dart';
+import 'package:provider/provider.dart';
 
 class ToolInformation extends StatefulWidget {
   const ToolInformation({super.key, this.onLogout});
@@ -42,7 +46,7 @@ class _ToolInformationState extends State<ToolInformation> {
     ),
     _ToolItem(
       title: 'Branch Addresses',
-      subtitle: '4 Yogayog branches nearby',
+      subtitle: 'Yogayog branches nearby',
       icon: Icons.business_outlined,
       iconBackground: Color(0xFFEEF0FF),
       iconColor: Color(0xFF28358F),
@@ -91,7 +95,50 @@ class _ToolInformationState extends State<ToolInformation> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadBranchCount());
+  }
+
+  Future<void> _loadBranchCount() async {
+    try {
+      final branchProvider = context.read<BranchAddressesProvider>();
+      if (branchProvider.branches.isNotEmpty) return;
+      if (!await Geolocator.isLocationServiceEnabled()) return;
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      final places = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+      if (!mounted || places.isEmpty) return;
+
+      final place = places.first;
+      final city = (place.locality ?? place.subAdministrativeArea ?? '').trim();
+      const stateCodes = {'West Bengal': '19'};
+      final stateCode = stateCodes[place.administrativeArea?.trim()];
+
+      if (city.isNotEmpty && stateCode != null) {
+        await branchProvider.loadBranches(city: city, stateCode: stateCode);
+      }
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final branchProvider = context.watch<BranchAddressesProvider>();
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: black,
@@ -108,17 +155,26 @@ class _ToolInformationState extends State<ToolInformation> {
                 padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
                 itemCount: _tools.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) => _ToolCard(
-                  item: _tools[index],
-                  onTap: () {
-                    if (_tools[index].title == 'PIN Code Check') {
+                itemBuilder: (context, index) {
+                  final item = _tools[index];
+                  final branchSubtitle = branchProvider.branches.isEmpty
+                      ? 'Yogayog branches nearby'
+                      : '${branchProvider.branches.length} Yogayog branches nearby';
+
+                  return _ToolCard(
+                    item: item,
+                    subtitle: item.title == 'Branch Addresses'
+                        ? branchSubtitle
+                        : null,
+                    onTap: () {
+                    if (item.title == 'PIN Code Check') {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const CheCkPin()),
                       );
                       return;
                     }
 
-                    if (_tools[index].title == 'Paperwork Required') {
+                    if (item.title == 'Paperwork Required') {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const PaperworkRequired(),
@@ -127,7 +183,7 @@ class _ToolInformationState extends State<ToolInformation> {
                       return;
                     }
 
-                    if (_tools[index].title == 'Nearest Hub') {
+                    if (item.title == 'Nearest Hub') {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const NearestHub()),
                       );
@@ -150,7 +206,7 @@ class _ToolInformationState extends State<ToolInformation> {
                     //   return;
                     // }
 
-                    if (_tools[index].title == 'Branch Addresses') {
+                    if (item.title == 'Branch Addresses') {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const BranchAddresses(),
@@ -158,7 +214,7 @@ class _ToolInformationState extends State<ToolInformation> {
                       );
                       return;
                     }
-                    if (_tools[index].title == 'My claims') {
+                    if (item.title == 'My claims') {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const Refunds()),
                       );
@@ -172,8 +228,9 @@ class _ToolInformationState extends State<ToolInformation> {
                     //   );
                     //   return;
                     // }
-                  },
-                ),
+                    },
+                  );
+                },
               ),
             ),
             // if (widget.onLogout != null)
@@ -213,7 +270,7 @@ class _Header extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: SizedBox(
-        height: 100,
+        height: 180,
         child: Stack(
           children: [
             Container(color: _ToolInformationState.black),
@@ -263,9 +320,10 @@ class _Header extends StatelessWidget {
 
 class _ToolCard extends StatelessWidget {
   final _ToolItem item;
+  final String? subtitle;
   final VoidCallback onTap;
 
-  const _ToolCard({required this.item, required this.onTap});
+  const _ToolCard({required this.item, this.subtitle, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -314,7 +372,7 @@ class _ToolCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          item.subtitle,
+                          subtitle ?? item.subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

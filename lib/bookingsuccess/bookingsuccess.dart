@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:yogayog/core/services/payment_service.dart';
@@ -29,72 +30,79 @@ class _BookingSuccessState extends State<BookingSuccess> {
       (route) => false,
     );
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(18, 92, 18, 28),
-          child: Column(
-            children: [
-              const _SuccessIcon(),
-              const SizedBox(height: 20),
-              const Text(
-                'Booking Confirmed!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
-              ),
-              // const SizedBox(height: 8),
-              // const Text(
-              //   'Shipment booked on behalf of Rahul Das.\nRider will pickup before 4:00 PM today.',
-              //   textAlign: TextAlign.center,
-              //   style: TextStyle(
-              //     color: Color(0xFF667085),
-              //     fontSize: 14,
-              //     height: 1.5,
-              //   ),
-              // ),
-              const SizedBox(height: 21),
-              _TrackingCard(orderId: widget.order?.orderId ?? ''),
-              const SizedBox(height: 20),
-              if (widget.order != null) ...[
-                _InvoiceCard(order: widget.order!),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 92, 18, 28),
+            child: Column(
+              children: [
+                const _SuccessIcon(),
                 const SizedBox(height: 20),
-              ],
-              // const _CommissionCard(),
-              // const SizedBox(height: 21),
-              SizedBox(
-                height: 57,
-                child: Row(
-                  children: [
-                    // Expanded(
-                    //   child: ElevatedButton(
-                    //     onPressed: () {
-                    //       Navigator.push(
-                    //         context,
-                    //         MaterialPageRoute(
-                    //           builder: (context) => const PaperworkRequired(),
-                    //         ),
-                    //       );
-                    //     },
-                    //     style: _actionButtonStyle(),
-                    //     child: const Text('Upload'),
-                    //   ),
-                    // ),
-                    // const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: _backToHome,
-                        style: _actionButtonStyle(),
-                        child: const Text('Back to Home'),
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Booking Confirmed!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
                 ),
-              ),
-            ],
+                // const SizedBox(height: 8),
+                // const Text(
+                //   'Shipment booked on behalf of Rahul Das.\nRider will pickup before 4:00 PM today.',
+                //   textAlign: TextAlign.center,
+                //   style: TextStyle(
+                //     color: Color(0xFF667085),
+                //     fontSize: 14,
+                //     height: 1.5,
+                //   ),
+                // ),
+                const SizedBox(height: 21),
+                _TrackingCard(orderId: widget.order?.orderId ?? ''),
+                const SizedBox(height: 20),
+                if (widget.order != null) ...[
+                  _InvoiceCard(order: widget.order!),
+                  const SizedBox(height: 20),
+                ],
+                // const _CommissionCard(),
+                // const SizedBox(height: 21),
+                SizedBox(
+                  height: 57,
+                  child: Row(
+                    children: [
+                      // Expanded(
+                      //   child: ElevatedButton(
+                      //     onPressed: () {
+                      //       Navigator.push(
+                      //         context,
+                      //         MaterialPageRoute(
+                      //           builder: (context) => const PaperworkRequired(),
+                      //         ),
+                      //       );
+                      //     },
+                      //     style: _actionButtonStyle(),
+                      //     child: const Text('Upload'),
+                      //   ),
+                      // ),
+                      // const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _backToHome,
+                          style: _actionButtonStyle(),
+                          child: const Text('Back to Home'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

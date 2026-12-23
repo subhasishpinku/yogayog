@@ -265,6 +265,9 @@ class ProfileData {
     required this.city,
     required this.pin,
     required this.state,
+    this.profilePic,
+    this.pan,
+    this.voterNo,
   });
 
   final String name;
@@ -276,6 +279,9 @@ class ProfileData {
   final String? city;
   final String? pin;
   final String? state;
+  final String? profilePic;
+  final String? pan;
+  final String? voterNo;
 
   factory ProfileData.fromJson(Map<String, dynamic> json) {
     return ProfileData(
@@ -288,6 +294,9 @@ class ProfileData {
       city: json['city']?.toString() ?? '',
       pin: json['pin']?.toString() ?? '',
       state: json['state']?.toString() ?? '',
+      profilePic: json['profile_pic']?.toString(),
+      pan: json['pan']?.toString(),
+      voterNo: json['voter_no']?.toString(),
     );
   }
 
@@ -301,6 +310,9 @@ class ProfileData {
     'city': city,
     'pin': pin,
     'state': state,
+    'profile_pic': profilePic,
+    'pan': pan,
+    'voter_no': voterNo,
   };
 
   String get initials {

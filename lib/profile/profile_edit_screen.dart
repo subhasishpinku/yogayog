@@ -28,6 +28,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _profileImage;
   bool _filled = false;
+  int _currentStep = 0;
 
   @override
   void initState() {
@@ -72,118 +73,195 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final provider = context.watch<HomeProvider>();
     final profile = provider.profile;
     if (profile != null) _fillProfile(profile);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryMain,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: AppColors.primaryMain,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: Color(0xFFF4F4FA),
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
-        title: const Text('Edit Profile'),
+    const black = AppColors.primaryMain;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: SafeArea(
-        child: provider.isLoading && profile == null
-            ? const Center(child: CircularProgressIndicator())
-            : Form(
-                key: _formKey,
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
-                  child: Column(
-                    children: [
-                      _profileBanner(profile),
-                      const SizedBox(height: 5),
-                      _sectionCard(
-                        title: 'Personal Information',
-                        icon: Icons.person_outline,
-                        children: [
-                          _field(
-                            'FULL NAME',
-                            _nameController,
-                            'Enter full name',
-                          ),
-                          _fieldWithVerify(
-                            'EMAIL',
-                            _emailController,
-                            'Email address',
-                            onVerify: () => _showVerifyMessage('Email'),
-                            keyboardType: TextInputType.emailAddress,
-                          ),
-                          _fieldWithVerify(
-                            'MOBILE NUMBER',
-                            _mobileController,
-                            'Mobile number',
-                            onVerify: () => _showVerifyMessage('Mobile number'),
-                            keyboardType: TextInputType.phone,
-                          ),
-                          // _field(
-                          //   'ACCOUNT TYPE',
-                          //   _accountTypeController,
-                          //   'Account type',
-                          // ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      _sectionCard(
-                        title: 'Address Information',
-                        icon: Icons.location_on_outlined,
-                        children: [
-                          _field('ADDRESS', _addressController, 'Full address'),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _field('CITY', _cityController, 'City'),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _field(
-                                  'PIN CODE',
-                                  _pinController,
-                                  'PIN code',
-                                  keyboardType: TextInputType.number,
-                                ),
-                              ),
-                            ],
-                          ),
-                          _field('STATE', _stateController, 'State'),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: _saveProfile,
-                          icon: const Icon(Icons.save_outlined),
-                          label: const Text('Save Changes'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryButton,
-                            foregroundColor: AppColors.primaryMain,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        appBar: AppBar(
+          backgroundColor: AppColors.primaryMain,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarColor: AppColors.primaryMain,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+            systemNavigationBarColor: Color(0xFFF4F4FA),
+            systemNavigationBarIconBrightness: Brightness.dark,
+          ),
+          title: const Text('Edit Profile'),
+        ),
+        body: SafeArea(
+          child: provider.isLoading && profile == null
+              ? const Center(child: CircularProgressIndicator())
+              : Form(
+                  key: _formKey,
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+                    child: Column(
+                      children: [
+                        _profileBanner(profile),
+                        const SizedBox(height: 5),
+                        _stepIndicator(),
+                        const SizedBox(height: 12),
+                        ..._stepContent(profile),
+                        const SizedBox(height: 16),
+                        _stepButton(),
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stepIndicator() {
+    return Row(
+      children: List.generate(3, (index) {
+        final active = index <= _currentStep;
+        return Expanded(
+          child: Container(
+            margin: EdgeInsets.only(right: index == 2 ? 0 : 6),
+            height: 5,
+            decoration: BoxDecoration(
+              color: active ? AppColors.primaryMain : const Color(0xFFE0E2E8),
+              borderRadius: BorderRadius.circular(5),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  List<Widget> _stepContent(ProfileData? profile) {
+    if (_currentStep == 0) {
+      return [
+        _sectionCard(
+          title: 'Personal Information',
+          icon: Icons.person_outline,
+          children: [
+            _field('FULL NAME', _nameController, 'Enter full name'),
+            _fieldWithVerify(
+              'EMAIL',
+              _emailController,
+              'Email address',
+              onVerify: () => _showVerifyMessage('Email'),
+              keyboardType: TextInputType.emailAddress,
+            ),
+            _fieldWithVerify(
+              'MOBILE NUMBER',
+              _mobileController,
+              'Mobile number',
+              onVerify: () => _showVerifyMessage('Mobile number'),
+              keyboardType: TextInputType.phone,
+            ),
+          ],
+        ),
+      ];
+    }
+
+    if (_currentStep == 1) {
+      return [
+        _sectionCard(
+          title: 'Address Information',
+          icon: Icons.location_on_outlined,
+          children: [
+            _field('ADDRESS', _addressController, 'Full address'),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _field('CITY', _cityController, 'City')),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _field(
+                    'PIN CODE',
+                    _pinController,
+                    'PIN code',
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            _field('STATE', _stateController, 'State'),
+          ],
+        ),
+      ];
+    }
+
+    return [_kycInformationCard(profile)];
+  }
+
+  Widget _stepButton() {
+    final isLastStep = _currentStep == 2;
+    return Row(
+      children: [
+        if (_currentStep > 0) ...[
+          Expanded(
+            child: SizedBox(
+              height: 50,
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _currentStep--),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Previous'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primaryMain,
+                  side: const BorderSide(color: AppColors.primaryMain),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
-      ),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: SizedBox(
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                if (isLastStep) {
+                  _saveProfile();
+                } else {
+                  setState(() => _currentStep++);
+                }
+              },
+              icon: Icon(isLastStep ? Icons.save_outlined : Icons.arrow_forward),
+              label: Text(isLastStep ? 'Save Changes' : 'Next'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryButton,
+                foregroundColor: AppColors.primaryMain,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _profileBanner(ProfileData? profile) {
     final initials = profile?.initials ?? 'U';
+    final profilePic = profile?.profilePic?.trim();
+    final ImageProvider<Object>? profileImageProvider = _profileImage != null
+        ? FileImage(File(_profileImage!.path))
+        : (profilePic != null && profilePic.isNotEmpty
+              ? NetworkImage(
+                  profilePic.startsWith('http')
+                      ? profilePic
+                      : 'https://courier.yogayog.net/$profilePic',
+                )
+              : null);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -201,10 +279,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 CircleAvatar(
                   radius: 27,
                   backgroundColor: AppColors.primaryButton,
-                  backgroundImage: _profileImage == null
-                      ? null
-                      : FileImage(File(_profileImage!.path)),
-                  child: _profileImage == null
+                  backgroundImage: profileImageProvider,
+                  child: profileImageProvider == null
                       ? Text(
                           initials,
                           style: const TextStyle(
@@ -299,6 +375,50 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           ),
           const SizedBox(height: 7),
           ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _kycInformationCard(ProfileData? profile) {
+    String valueOrNA(String? value) {
+      final text = value?.trim() ?? '';
+      return text.isEmpty || text.toLowerCase() == 'null' ? 'N/A' : text;
+    }
+
+    return _sectionCard(
+      title: 'KYC Information',
+      icon: Icons.verified_user_outlined,
+      children: [
+        _kycRow('PAN', valueOrNA(profile?.pan)),
+        _kycRow('Voter ID', valueOrNA(profile?.voterNo)),
+      ],
+    );
+  }
+
+  Widget _kycRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.black54,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              color: value == 'N/A' ? Colors.grey : Colors.black87,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );

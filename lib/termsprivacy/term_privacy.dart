@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/termsprivacy/provider/term_privacy_provider.dart';
@@ -21,23 +22,30 @@ class _TermPrivacyState extends State<TermPrivacy> {
       if (mounted) context.read<TermPrivacyProvider>().loadTermsAndConditions();
     });
   }
-
+ static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TermPrivacyProvider>();
     final document = provider.document;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      appBar: AppBar(
-        backgroundColor: blue,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          document?.title ?? 'Terms & Privacy',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: _body(provider, document),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        appBar: AppBar(
+          backgroundColor: blue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          title: Text(
+            document?.title ?? 'Terms & Privacy',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        body: _body(provider, document),
+      ),
     );
   }
 

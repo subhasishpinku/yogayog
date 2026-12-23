@@ -284,56 +284,70 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: pageBackground,
-        body: SafeArea(
-          child: Column(
-            children: [
-              _header(orders),
-              // _filters(orders),
-              if (filter != 'All')
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                    child: Text(
-                      'Showing ${visible.length} of ${orders.length} orders',
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: black,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: black,
+          body: SafeArea(
+            child: Container(
+              color: Colors.white,
+
+              child: Column(
+                children: [
+                  _header(orders),
+                  // _filters(orders),
+                  if (filter != 'All')
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                        child: Text(
+                          'Showing ${visible.length} of ${orders.length} orders',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _errorMessage != null
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(_errorMessage!, textAlign: TextAlign.center),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: _loadBookings,
-                              child: const Text('Retry'),
+                  Expanded(
+                    child: _isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : _errorMessage != null
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _errorMessage!,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton(
+                                  onPressed: _loadBookings,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      )
-                    : visible.isEmpty
-                    ? _emptyOrdersState()
-                    : SizedBox(
-                        height: MediaQuery.sizeOf(context).height * 0.62,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 24),
-                          children: _grouped(visible),
-                        ),
-                      ),
+                          )
+                        : visible.isEmpty
+                        ? _emptyOrdersState()
+                        : SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.62,
+                            child: ListView(
+                              padding: const EdgeInsets.fromLTRB(10, 4, 10, 24),
+                              children: _grouped(visible),
+                            ),
+                          ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -462,7 +476,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
                 ),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Search1 AWB, city or receiver...',
+                  hintText: 'Search AWB, city or receiver...',
                   hintStyle: const TextStyle(
                     color: Colors.white54,
                     fontSize: 13,
@@ -872,12 +886,14 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     final color = _statusColor(status);
 
     return InkWell(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => _screenForOrder(order)),
-        );
-      },
+      onTap: _isCancelled(status)
+          ? null
+          : () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => _screenForOrder(order)),
+              );
+            },
       borderRadius: BorderRadius.circular(18),
       child: Container(
         margin: const EdgeInsets.only(bottom: 11),
@@ -887,7 +903,12 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
           borderRadius: BorderRadius.circular(18),
 
           // Status color on top
-          border: Border(top: BorderSide(color: color, width: 4)),
+          border: Border(
+            top: BorderSide(
+              color: _isCancelled(status) ? Colors.black : color,
+              width: 4,
+            ),
+          ),
 
           boxShadow: [
             BoxShadow(
@@ -968,7 +989,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
                 //     color: Color(0xFFB0B0B0),
                 //     size: 20,
                 //   ),
-                _orderActions(order),
+                if (!_isCancelled(status)) _orderActions(order),
               ],
             ),
 
@@ -977,43 +998,45 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
             // --------------------------------------------------
             // DELIVERY MESSAGE
             // --------------------------------------------------
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  _isOutForDelivery(status)
-                      ? Icons.location_on_outlined
-                      : Icons.access_time_rounded,
-                  size: 16,
-                  color: const Color(0xFF444444),
-                ),
+            if (!_isCancelled(status)) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _isOutForDelivery(status)
+                        ? Icons.location_on_outlined
+                        : Icons.access_time_rounded,
+                    size: 16,
+                    color: const Color(0xFF444444),
+                  ),
 
-                const SizedBox(width: 6),
+                  const SizedBox(width: 6),
 
-                Expanded(
-                  child: Text(
-                    _deliveryMessage(order),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: greyText,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      height: 1.2,
+                  Expanded(
+                    child: Text(
+                      _deliveryMessage(order),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: greyText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        height: 1.2,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 9),
+                ],
+              ),
+              const SizedBox(height: 9),
+            ],
 
             // --------------------------------------------------
             // PROGRESS
             // --------------------------------------------------
-            _statusProgressBar(status, color),
-
-            const SizedBox(height: 10),
+            if (!_isCancelled(status)) ...[
+              _statusProgressBar(status, color),
+              const SizedBox(height: 10),
+            ],
 
             Divider(height: 1, thickness: 1, color: const Color(0xFFE8E8EE)),
 
@@ -1556,6 +1579,10 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
 
   bool _isOutForDelivery(String status) {
     return _normalizedStatus(status).contains('out for delivery');
+  }
+
+  bool _isCancelled(String status) {
+    return _normalizedStatus(status).contains('cancel');
   }
 
   // ============================================================

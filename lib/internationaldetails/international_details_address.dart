@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yogayog/constants/app_colors.dart';
 
 class InternationalDetailsAddress extends StatefulWidget {
   const InternationalDetailsAddress({
@@ -116,130 +118,137 @@ class _InternationalDetailsAddressState
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F2FA),
-      appBar: AppBar(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
         backgroundColor: const Color(0xFFF4F2FA),
-        elevation: 0,
-        foregroundColor: Colors.black,
-        title: const Text(
-          'Full Address Details',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFFF4F2FA),
+          elevation: 0,
+          foregroundColor: Colors.black,
+          title: const Text(
+            'Full Address Details',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _label('ADDRESS DETAILS'),
-            _field(address, 'Full address', errorText: _addressError),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _field(
-                    pickupHouse,
-                    'Pickup housing no.',
-                    errorText: _pickupHouseError,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _label('ADDRESS DETAILS'),
+              _field(address, 'Full address', errorText: _addressError),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _field(
+                      pickupHouse,
+                      'Pickup housing no.',
+                      errorText: _pickupHouseError,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _field(
-                    dropHouse,
-                    'Drop housing no.',
-                    errorText: _dropHouseError,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _field(
+                      dropHouse,
+                      'Drop housing no.',
+                      errorText: _dropHouseError,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            _label('APPROX. WEIGHT (KG)'),
-            _field(
-              weight,
-              'e.g. 2.5',
-              keyboardType: TextInputType.number,
-              errorText: _weightError,
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('DROP COUNTRY'),
-                      _field(country, 'Country', errorText: _countryError),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('DROP CITY'),
-                      _field(city, 'City', errorText: _cityError),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('PICKUP PIN'),
-                      _field(
-                        pickupPin,
-                        'Pickup PIN',
-                        keyboardType: TextInputType.number,
-                        errorText: _pickupPinError,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label('DROP PIN'),
-                      _field(
-                        dropPin,
-                        'Drop PIN',
-                        keyboardType: TextInputType.number,
-                        errorText: _dropPinError,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: SizedBox(
-          height: 57,
-          child: ElevatedButton(
-            onPressed: _save,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC400),
-              foregroundColor: const Color(0xFF101B8F),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                ],
               ),
-            ),
-            child: const Text(
-              'Save',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              _label('APPROX. WEIGHT (KG)'),
+              _field(
+                weight,
+                'e.g. 2.5',
+                keyboardType: TextInputType.number,
+                errorText: _weightError,
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('DROP COUNTRY'),
+                        _field(country, 'Country', errorText: _countryError),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('DROP CITY'),
+                        _field(city, 'City', errorText: _cityError),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('PICKUP PIN'),
+                        _field(
+                          pickupPin,
+                          'Pickup PIN',
+                          keyboardType: TextInputType.number,
+                          errorText: _pickupPinError,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('DROP PIN'),
+                        _field(
+                          dropPin,
+                          'Drop PIN',
+                          keyboardType: TextInputType.number,
+                          errorText: _dropPinError,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SizedBox(
+            height: 57,
+            child: ElevatedButton(
+              onPressed: _save,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFFC400),
+                foregroundColor: const Color(0xFF101B8F),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              child: const Text(
+                'Save',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
 import 'package:yogayog/core/network/api_client.dart';
@@ -210,79 +211,86 @@ class _DirectionsState extends State<Directions> {
       ),
     };
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
     final origin = _originPoint;
     final destination = _destinationPoint;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F8),
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryMain,
-        foregroundColor: Colors.white,
-        title: const Text('Directions'),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Row(
-              children: [
-                const Icon(Icons.location_on, color: AppColors.primaryMain),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    widget.destinationName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4F8),
+        appBar: AppBar(
+          backgroundColor: AppColors.primaryMain,
+          foregroundColor: Colors.white,
+          title: const Text('Directions'),
+        ),
+        body: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Row(
+                children: [
+                  const Icon(Icons.location_on, color: AppColors.primaryMain),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.destinationName,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                ? Center(child: Text(_error!))
-                : gmaps.GoogleMap(
-                    initialCameraPosition: gmaps.CameraPosition(
-                      target:
-                          destination ?? const gmaps.LatLng(22.5726, 88.3639),
-                      zoom: 12,
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(child: Text(_error!))
+                  : gmaps.GoogleMap(
+                      initialCameraPosition: gmaps.CameraPosition(
+                        target:
+                            destination ?? const gmaps.LatLng(22.5726, 88.3639),
+                        zoom: 12,
+                      ),
+                      onMapCreated: (controller) {
+                        _mapController = controller;
+                        _fitMapToRoute();
+                      },
+                      myLocationEnabled: origin != null,
+                      myLocationButtonEnabled: true,
+                      markers: {
+                        if (origin != null)
+                          gmaps.Marker(
+                            markerId: const gmaps.MarkerId('current_location'),
+                            position: origin,
+                            infoWindow: const gmaps.InfoWindow(
+                              title: 'Current location',
+                            ),
+                          ),
+                        if (destination != null)
+                          gmaps.Marker(
+                            markerId: const gmaps.MarkerId('branch'),
+                            position: destination,
+                            infoWindow: gmaps.InfoWindow(
+                              title: widget.destinationName,
+                            ),
+                          ),
+                      },
+                      polylines: _routePolylines(),
                     ),
-                    onMapCreated: (controller) {
-                      _mapController = controller;
-                      _fitMapToRoute();
-                    },
-                    myLocationEnabled: origin != null,
-                    myLocationButtonEnabled: true,
-                    markers: {
-                      if (origin != null)
-                        gmaps.Marker(
-                          markerId: const gmaps.MarkerId('current_location'),
-                          position: origin,
-                          infoWindow: const gmaps.InfoWindow(
-                            title: 'Current location',
-                          ),
-                        ),
-                      if (destination != null)
-                        gmaps.Marker(
-                          markerId: const gmaps.MarkerId('branch'),
-                          position: destination,
-                          infoWindow: gmaps.InfoWindow(
-                            title: widget.destinationName,
-                          ),
-                        ),
-                    },
-                    polylines: _routePolylines(),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

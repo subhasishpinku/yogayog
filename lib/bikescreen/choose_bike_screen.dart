@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/bikescreen/bike_confirm_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/bikescreen_service.dart';
@@ -43,100 +44,107 @@ class _ChooseBikeScreenState extends State<ChooseBikeScreen> {
       : widget.volumetricWeightKg;
 
   List<VehicleRate> get vehicles => widget.rateResponse.rates;
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(context),
-
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-                children: [
-                  const SizedBox(height: 14),
-
-                  ...List.generate(
-                    _showAllVehicles
-                        ? vehicles.length
-                        : vehicles.take(1).length,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _vehicleCard(index),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF2F2F7),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(context),
+      
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+                  children: [
+                    const SizedBox(height: 14),
+      
+                    ...List.generate(
+                      _showAllVehicles
+                          ? vehicles.length
+                          : vehicles.take(1).length,
+                      (index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _vehicleCard(index),
+                      ),
                     ),
-                  ),
-                  if (vehicles.length > 1)
-                    Align(
-                      alignment: Alignment.center,
-                      child: TextButton.icon(
-                        onPressed: () => setState(
-                          () => _showAllVehicles = !_showAllVehicles,
-                        ),
-                        icon: Icon(
-                          _showAllVehicles
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: blue,
-                        ),
-                        label: Text(
-                          _showAllVehicles
-                              ? 'Show fewer vehicles'
-                              : 'View all vehicles (${vehicles.length})',
-                          style: const TextStyle(
+                    if (vehicles.length > 1)
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton.icon(
+                          onPressed: () => setState(
+                            () => _showAllVehicles = !_showAllVehicles,
+                          ),
+                          icon: Icon(
+                            _showAllVehicles
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
                             color: blue,
-                            fontWeight: FontWeight.w700,
+                          ),
+                          label: Text(
+                            _showAllVehicles
+                                ? 'Show fewer vehicles'
+                                : 'View all vehicles (${vehicles.length})',
+                            style: const TextStyle(
+                              color: blue,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-
-                  // _scheduleCard(),
-                  const SizedBox(height: 28),
-                ],
+      
+                    // _scheduleCard(),
+                    const SizedBox(height: 28),
+                  ],
+                ),
               ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => BikeConfirmScreem(
-                          rate: vehicles[selectedVehicle],
-                          distance: widget.rateResponse.distance,
-                          pickupAddress: widget.pickupAddress,
-                          dropAddress: widget.dropAddress,
-                          pickup: widget.pickup,
-                          drop: widget.drop,
-                          onDropDetailsRequired: widget.onDropDetailsRequired,
+      
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => BikeConfirmScreem(
+                            rate: vehicles[selectedVehicle],
+                            distance: widget.rateResponse.distance,
+                            pickupAddress: widget.pickupAddress,
+                            dropAddress: widget.dropAddress,
+                            pickup: widget.pickup,
+                            drop: widget.drop,
+                            onDropDetailsRequired: widget.onDropDetailsRequired,
+                          ),
                         ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: yellow,
+                      foregroundColor: blue,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: yellow,
-                    foregroundColor: blue,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
                     ),
-                  ),
-                  child: const Text(
-                    'Continue →',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    child: const Text(
+                      'Continue →',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yogayog/constants/app_colors.dart';
 
 class InternationalDetailsPackage extends StatefulWidget {
   const InternationalDetailsPackage({
@@ -96,118 +98,125 @@ class _InternationalDetailsPackageState
     }
     Navigator.pop(context, result);
   }
-
+  static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F2FA),
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 4, 1, 12),
-        elevation: 0,
-        foregroundColor: Colors.black,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-        ),
-        title: const Text(
-          'Select Your Package',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F2FA),
+        appBar: AppBar(
+          backgroundColor: const Color.fromARGB(255, 4, 1, 12),
+          elevation: 0,
+          foregroundColor: Colors.black,
+          leading: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+          ),
+          title: const Text(
+            'Select Your Package',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 30),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Select Your Package',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: _typeCard('Document', Icons.mail_outline)),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: _typeCard('Non-document', Icons.inventory_2_outlined),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Select Package Size',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                _sizeChip('0 - 500g'),
-                _sizeChip('500g - 1kg'),
-                _sizeChip('Greater than 1kg'),
-              ],
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Enter Package Details',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            _field(
-              'Number of Total Pieces :',
-              pieces,
-              '1',
-              onChanged: (value) {
-                if (type == 'Non-document')
-                  setState(() => _sync(int.tryParse(value) ?? 0));
-              },
-            ),
-            const SizedBox(height: 8),
-            _field(
-              'Approximate Weight (KG) :',
-              weight,
-              'e.g., 2.5',
-              onChanged: (_) => setState(() {}),
-            ),
-            if (size != 'Greater than 1kg')
-              Padding(
-                padding: const EdgeInsets.only(left: 194, top: 4),
-                child: Text(
-                  '💡 Weight set to ${weight.text}kg for this size',
-                  style: const TextStyle(
-                    color: Color(0xFF536078),
-                    fontSize: 12,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Select Your Package',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: _typeCard('Document', Icons.mail_outline)),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: _typeCard('Non-document', Icons.inventory_2_outlined),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Select Package Size',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  _sizeChip('0 - 500g'),
+                  _sizeChip('500g - 1kg'),
+                  _sizeChip('Greater than 1kg'),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Enter Package Details',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              _field(
+                'Number of Total Pieces :',
+                pieces,
+                '1',
+                onChanged: (value) {
+                  if (type == 'Non-document')
+                    setState(() => _sync(int.tryParse(value) ?? 0));
+                },
+              ),
+              const SizedBox(height: 8),
+              _field(
+                'Approximate Weight (KG) :',
+                weight,
+                'e.g., 2.5',
+                onChanged: (_) => setState(() {}),
+              ),
+              if (size != 'Greater than 1kg')
+                Padding(
+                  padding: const EdgeInsets.only(left: 194, top: 4),
+                  child: Text(
+                    '💡 Weight set to ${weight.text}kg for this size',
+                    style: const TextStyle(
+                      color: Color(0xFF536078),
+                      fontSize: 12,
+                    ),
                   ),
                 ),
-              ),
-            if (type == 'Non-document') ...[
-              const SizedBox(height: 16),
-              _boxesCard(),
+              if (type == 'Non-document') ...[
+                const SizedBox(height: 16),
+                _boxesCard(),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-        child: SizedBox(
-          height: 57,
-          child: ElevatedButton(
-            onPressed: _save,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFC400),
-              foregroundColor: const Color(0xFF101B8F),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+          child: SizedBox(
+            height: 57,
+            child: ElevatedButton(
+              onPressed: _save,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFFC400),
+                foregroundColor: const Color(0xFF101B8F),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-            ),
-            child: const Text(
-              'Review & Confirm',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: const Text(
+                'Review & Confirm',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
           ),
         ),

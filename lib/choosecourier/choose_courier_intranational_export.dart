@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:yogayog/confirmorder/confirm_orderexport.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/international_details_services.dart';
@@ -92,65 +93,74 @@ class _ChooseCourierInternationalExportState
     );
   }
 
+  static const black = AppColors.primaryMain;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            _shipmentSummary(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${widget.rates?.rates.length ?? 3} options available',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 13,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              _shipmentSummary(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${widget.rates?.rates.length ?? 3} options available',
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 13,
+                            ),
                           ),
-                        ),
-                        const Text(
-                          'Cheapest first',
-                          style: TextStyle(
-                            color: Color(0xFF172786),
-                            fontWeight: FontWeight.bold,
+                          const Text(
+                            'Cheapest first',
+                            style: TextStyle(
+                              color: Color(0xFF172786),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      if (widget.rates != null &&
+                          widget.rates!.rates.isNotEmpty) ...[
+                        _courierCardFromRate(0),
+                        if (widget.rates!.rates.length > 1) _otherCouriers(),
+                      ] else ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Center(
+                            child: Text(
+                              'No courier rates available',
+                              style: TextStyle(color: Colors.grey),
+                            ),
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 12),
 
-                    if (widget.rates != null &&
-                        widget.rates!.rates.isNotEmpty) ...[
-                      _courierCardFromRate(0),
-                      if (widget.rates!.rates.length > 1) _otherCouriers(),
-                    ] else ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 28),
-                        child: Center(
-                          child: Text(
-                            'No courier rates available',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        ),
-                      ),
+                      const SizedBox(height: 12),
+                      _infoBanner(),
                     ],
-
-                    const SizedBox(height: 12),
-                    _infoBanner(),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

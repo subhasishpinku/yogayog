@@ -270,225 +270,235 @@ class _LoginSaveScreenState extends State<LoginSaveScreen> {
       // Keep the existing user-entered values when the lookup fails.
     }
   }
-
+   static const black = AppColors.primaryMain;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F2),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              children: [
-                _buildHeader(),
-
-                const SizedBox(height: 22),
-
-                _inputField(
-                  controller: nameController,
-                  hint: 'Enter Full Name',
-                  icon: Icons.account_circle_outlined,
-                ),
-
-                const SizedBox(height: 14),
-
-                _selectField(
-                  value: accountType,
-                  hint: 'Select Account type',
-                  icon: Icons.manage_accounts_outlined,
-                  items: const ['Individual', 'Business', 'Corporate'],
-                  onChanged: (value) {
-                    setState(() => accountType = value);
-                  },
-                ),
-
-                const SizedBox(height: 14),
-
-                _selectField(
-                  value: paymentMode,
-                  hint: 'Select Payment mode',
-                  icon: Icons.qr_code_2,
-                  items: const ['Prepaid', 'Postpaid'],
-                  onChanged: (value) {
-                    setState(() => paymentMode = value);
-                  },
-                ),
-
-                const SizedBox(height: 14),
-
-                _inputField(
-                  controller: emailController,
-                  hint: 'Enter Email',
-                  icon: Icons.mark_email_unread_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-
-                const SizedBox(height: 16),
-
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: SizedBox(
-                    width: 150,
-                    height: 46,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Container(
+            color: Colors.white,
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                children: [
+                  _buildHeader(),
+      
+                  const SizedBox(height: 22),
+      
+                  _inputField(
+                    controller: nameController,
+                    hint: 'Enter Full Name',
+                    icon: Icons.account_circle_outlined,
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  _selectField(
+                    value: accountType,
+                    hint: 'Select Account type',
+                    icon: Icons.manage_accounts_outlined,
+                    items: const ['Individual', 'Business', 'Corporate'],
+                    onChanged: (value) {
+                      setState(() => accountType = value);
+                    },
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  _selectField(
+                    value: paymentMode,
+                    hint: 'Select Payment mode',
+                    icon: Icons.qr_code_2,
+                    items: const ['Prepaid', 'Postpaid'],
+                    onChanged: (value) {
+                      setState(() => paymentMode = value);
+                    },
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  _inputField(
+                    controller: emailController,
+                    hint: 'Enter Email',
+                    icon: Icons.mark_email_unread_outlined,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+      
+                  const SizedBox(height: 16),
+      
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 150,
+                      height: 46,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              context.watch<LoginSaveProvider>().emailOtpVerified
+                              ? Colors.green
+                              : yellow,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed:
+                            context.watch<LoginSaveProvider>().isSendingEmailOtp
+                            ? null
+                            : _sendEmailOtp,
+                        child:
+                            context.watch<LoginSaveProvider>().isSendingEmailOtp
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Text(
+                                context
+                                        .watch<LoginSaveProvider>()
+                                        .emailOtpVerified
+                                    ? 'Verified'
+                                    : context
+                                          .watch<LoginSaveProvider>()
+                                          .emailOtpSent
+                                    ? 'Sent OTP'
+                                    : 'Verify Mail',
+                                style: const TextStyle(fontSize: 16),
+                              ),
+                      ),
+                    ),
+                  ),
+      
+                  const SizedBox(height: 8),
+      
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: Colors.red,
+                          size: 25,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Address Details',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  _inputField(
+                    controller: pinController,
+                    hint: 'Enter pin code',
+                    icon: Icons.location_on_outlined,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    onChanged: _loadAddressFromPincode,
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _inputField(
+                          controller: cityController,
+                          hint: 'Enter City',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _inputField(
+                          controller: stateController,
+                          hint: 'Enter State',
+                        ),
+                      ),
+                    ],
+                  ),
+      
+                  const SizedBox(height: 14),
+      
+                  _inputField(
+                    controller: addressController,
+                    hint: 'Enter Address',
+                    icon: Icons.location_on_outlined,
+                    maxLines: 1,
+                  ),
+      
+                  const SizedBox(height: 10),
+      
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: acceptedTerms,
+                        activeColor: cyan,
+                        onChanged: (value) {
+                          setState(() {
+                            acceptedTerms = value ?? false;
+                          });
+                        },
+                      ),
+                      const Expanded(
+                        child: Text(
+                          'I accept the terms and conditions',
+                          style: TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+      
+                  const SizedBox(height: 8),
+      
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
                     child: ElevatedButton(
+                      onPressed:
+                          context.watch<LoginSaveProvider>().isLoading ||
+                              !context.watch<LoginSaveProvider>().emailOtpVerified
+                          ? null
+                          : _createAccount,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            context.watch<LoginSaveProvider>().emailOtpVerified
-                            ? Colors.green
-                            : yellow,
-                        foregroundColor: Colors.white,
+                        backgroundColor: yellow,
+                        foregroundColor: primaryBlue,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      onPressed:
-                          context.watch<LoginSaveProvider>().isSendingEmailOtp
-                          ? null
-                          : _sendEmailOtp,
-                      child:
-                          context.watch<LoginSaveProvider>().isSendingEmailOtp
+      
+                      child: context.watch<LoginSaveProvider>().isLoading
                           ? const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(
-                              context
-                                      .watch<LoginSaveProvider>()
-                                      .emailOtpVerified
-                                  ? 'Verified'
-                                  : context
-                                        .watch<LoginSaveProvider>()
-                                        .emailOtpSent
-                                  ? 'Sent OTP'
-                                  : 'Verify Mail',
-                              style: const TextStyle(fontSize: 16),
+                          : const Text(
+                              'Create Account',
+                              style: TextStyle(fontSize: 14, color: Colors.white),
                             ),
                     ),
                   ),
+                ],
                 ),
-
-                const SizedBox(height: 8),
-
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: Colors.red,
-                        size: 25,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Address Details',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                _inputField(
-                  controller: pinController,
-                  hint: 'Enter pin code',
-                  icon: Icons.location_on_outlined,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  onChanged: _loadAddressFromPincode,
-                ),
-
-                const SizedBox(height: 14),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: _inputField(
-                        controller: cityController,
-                        hint: 'Enter City',
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _inputField(
-                        controller: stateController,
-                        hint: 'Enter State',
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 14),
-
-                _inputField(
-                  controller: addressController,
-                  hint: 'Enter Address',
-                  icon: Icons.location_on_outlined,
-                  maxLines: 1,
-                ),
-
-                const SizedBox(height: 10),
-
-                Row(
-                  children: [
-                    Checkbox(
-                      value: acceptedTerms,
-                      activeColor: cyan,
-                      onChanged: (value) {
-                        setState(() {
-                          acceptedTerms = value ?? false;
-                        });
-                      },
-                    ),
-                    const Expanded(
-                      child: Text(
-                        'I accept the terms and conditions',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 8),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed:
-                        context.watch<LoginSaveProvider>().isLoading ||
-                            !context.watch<LoginSaveProvider>().emailOtpVerified
-                        ? null
-                        : _createAccount,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: yellow,
-                      foregroundColor: primaryBlue,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-
-                    child: context.watch<LoginSaveProvider>().isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text(
-                            'Create Account',
-                            style: TextStyle(fontSize: 14, color: Colors.white),
-                          ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
