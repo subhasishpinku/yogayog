@@ -41,81 +41,84 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor:black,
         body: SafeArea(
-          child: Column(
-            children: [
-              Consumer<InvoicesProvider>(
-                builder: (_, provider, __) =>
-                    _summaryHeader(provider.pendingCount),
-              ),
-              Expanded(
-                child: Consumer<InvoicesProvider>(
-                  builder: (_, provider, __) {
-                    if (provider.isLoading && provider.invoices.isEmpty) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (provider.errorMessage != null &&
-                        provider.invoices.isEmpty) {
-                      return _stateMessage(
-                        provider.errorMessage!,
-                        onRetry: provider.loadInvoices,
-                      );
-                    }
-                    if (provider.invoices.isEmpty) {
-                      return _stateMessage('No invoices found');
-                    }
-                    return RefreshIndicator(
-                      onRefresh: provider.loadInvoices,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                        itemCount: provider.invoices.length + 1,
-                        separatorBuilder: (_, index) => index == 0
-                            ? const SizedBox(height: 10)
-                            : const SizedBox(height: 12),
-                        itemBuilder: (_, index) {
-                          if (index == 0) {
-                            return const Text(
-                              'All Invoices',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            );
-                          }
-                          final invoice = provider.invoices[index - 1];
-                          return _invoiceCard(
-                            invoiceId: invoice.id,
-                            id: invoice.invoiceId.isEmpty
-                                ? '#${invoice.id}'
-                                : invoice.invoiceId,
-                            order: invoice.orderId,
-                            date: _formatDate(
-                              invoice.createdAt,
-                              invoice.pickupDate,
-                            ),
-                            type: _invoiceType(invoice),
-                            senderName: invoice.senderName.isEmpty
-                                ? 'Sender'
-                                : invoice.senderName,
-                            senderAddress: invoice.pickupAddress.isEmpty
-                                ? 'Pickup address unavailable'
-                                : invoice.pickupAddress,
-                            receiver: null,
-                            receiverAddress: null,
-                            amount: invoice.amount == null
-                                ? '—'
-                                : '₹${invoice.amount!.toStringAsFixed(2)}',
-                            status: invoice.paymentStatus,
-                          );
-                        },
-                      ),
-                    );
-                  },
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                Consumer<InvoicesProvider>(
+                  builder: (_, provider, __) =>
+                      _summaryHeader(provider.pendingCount),
                 ),
-              ),
-              // _bottomNavigation(),
-            ],
+                Expanded(
+                  child: Consumer<InvoicesProvider>(
+                    builder: (_, provider, __) {
+                      if (provider.isLoading && provider.invoices.isEmpty) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (provider.errorMessage != null &&
+                          provider.invoices.isEmpty) {
+                        return _stateMessage(
+                          provider.errorMessage!,
+                          onRetry: provider.loadInvoices,
+                        );
+                      }
+                      if (provider.invoices.isEmpty) {
+                        return _stateMessage('No invoices found');
+                      }
+                      return RefreshIndicator(
+                        onRefresh: provider.loadInvoices,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                          itemCount: provider.invoices.length + 1,
+                          separatorBuilder: (_, index) => index == 0
+                              ? const SizedBox(height: 10)
+                              : const SizedBox(height: 12),
+                          itemBuilder: (_, index) {
+                            if (index == 0) {
+                              return const Text(
+                                'All Invoices',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              );
+                            }
+                            final invoice = provider.invoices[index - 1];
+                            return _invoiceCard(
+                              invoiceId: invoice.id,
+                              id: invoice.invoiceId.isEmpty
+                                  ? '#${invoice.id}'
+                                  : invoice.invoiceId,
+                              order: invoice.orderId,
+                              date: _formatDate(
+                                invoice.createdAt,
+                                invoice.pickupDate,
+                              ),
+                              type: _invoiceType(invoice),
+                              senderName: invoice.senderName.isEmpty
+                                  ? 'Sender'
+                                  : invoice.senderName,
+                              senderAddress: invoice.pickupAddress.isEmpty
+                                  ? 'Pickup address unavailable'
+                                  : invoice.pickupAddress,
+                              receiver: null,
+                              receiverAddress: null,
+                              amount: invoice.amount == null
+                                  ? '—'
+                                  : '₹${invoice.amount!.toStringAsFixed(2)}',
+                              status: invoice.paymentStatus,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // _bottomNavigation(),
+              ],
+            ),
           ),
         ),
       ),

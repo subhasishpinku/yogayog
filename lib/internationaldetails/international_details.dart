@@ -3249,11 +3249,11 @@ class _InternationalDetailsState extends State<InternationalDetails> {
 
   _buildHeader(BuildContext context) {
         return SizedBox(
-      height: 80,
+      height: 90,
       width: double.infinity,
       child: Container(
         color: blue,
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

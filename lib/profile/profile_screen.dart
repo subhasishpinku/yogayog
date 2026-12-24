@@ -42,78 +42,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                  children: [
-                    _profileCard(),
-                    const SizedBox(height: 14),
-                    _menuItem(
-                      icon: Icons.inventory_2_outlined,
-                      iconColor: const Color(0xFFD49A67),
-                      title: 'KYC',
-                      // onTap: () => _open(const MyShipments()),
-                      onTap: () => _open(const PaperworkRequired()),
-                    ),
-                    _menuItem(
-                      icon: Icons.location_on_outlined,
-                      iconColor: const Color(0xFFFF493F),
-                      title: 'Saved Addresses',
-                      onTap: () => _open(const Savedaddresses()),
-                    ),
-                    _menuItem(
-                      icon: Icons.credit_card,
-                      iconColor: const Color(0xFFFFB800),
-                      title: 'My Wallet',
-                      onTap: () => _open(const MyWallet()),
-                    ),
-                    // _menuItem(
-                    //   icon: Icons.book_online,
-                    //   iconColor: const Color(0xFFFFC400),
-                    //   title: 'Booking History',
-                    //   onTap: () => _open(const MyShipments()),
-                    // ),
-                    // _menuItem(
-                    //   icon: Icons.bookmark_border_rounded,
-                    //   iconColor: const Color(0xFFFFC400),
-                    //   title: 'My Bookings',
-                    //   onTap: () => _open(const MyBooking()),
-                    // ),
-                    _menuItem(
-                      icon: Icons.description_outlined,
-                      iconColor: const Color(0xFFFFC400),
-                      title: 'Claims & Refunds',
-                      onTap: () => _open(const ClaimsRefundScreen()),
-                    ),
-                    _menuItem(
-                      icon: Icons.description_outlined,
-                      iconColor: const Color(0xFFFFC400),
-                      title: 'Invoices',
-                      onTap: () => _open(const InvoicesScreen()),
-                    ),
-                    _menuItem(
-                      icon: Icons.headphones_outlined,
-                      iconColor: Colors.black,
-                      title: 'Help & Support',
-                      onTap: () => _open(const HelpSupport()),
-                    ),
-                    _menuItem(
-                      icon: Icons.description_outlined,
-                      iconColor: Colors.black,
-                      title: 'Terms & Privacy',
-                      onTap: () => _open(const TermPrivacy()),
-                    ),
-                    // const SizedBox(height: 2),
-                    _logoutItem(),
-                  ],
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                    children: [
+                      _profileCard(),
+                      const SizedBox(height: 14),
+                      _menuItem(
+                        icon: Icons.inventory_2_outlined,
+                        iconColor: const Color(0xFFD49A67),
+                        title: 'KYC',
+                        // onTap: () => _open(const MyShipments()),
+                        onTap: () => _open(const PaperworkRequired()),
+                      ),
+                      _menuItem(
+                        icon: Icons.location_on_outlined,
+                        iconColor: const Color(0xFFFF493F),
+                        title: 'Saved Addresses',
+                        onTap: () => _open(const Savedaddresses()),
+                      ),
+                      _menuItem(
+                        icon: Icons.credit_card,
+                        iconColor: const Color(0xFFFFB800),
+                        title: 'My Wallet',
+                        onTap: () => _open(const MyWallet()),
+                      ),
+                      // _menuItem(
+                      //   icon: Icons.book_online,
+                      //   iconColor: const Color(0xFFFFC400),
+                      //   title: 'Booking History',
+                      //   onTap: () => _open(const MyShipments()),
+                      // ),
+                      // _menuItem(
+                      //   icon: Icons.bookmark_border_rounded,
+                      //   iconColor: const Color(0xFFFFC400),
+                      //   title: 'My Bookings',
+                      //   onTap: () => _open(const MyBooking()),
+                      // ),
+                      _menuItem(
+                        icon: Icons.description_outlined,
+                        iconColor: const Color(0xFFFFC400),
+                        title: 'Claims & Refunds',
+                        onTap: () => _open(const ClaimsRefundScreen()),
+                      ),
+                      _menuItem(
+                        icon: Icons.description_outlined,
+                        iconColor: const Color(0xFFFFC400),
+                        title: 'Invoices',
+                        onTap: () => _open(const InvoicesScreen()),
+                      ),
+                      _menuItem(
+                        icon: Icons.headphones_outlined,
+                        iconColor: Colors.black,
+                        title: 'Help & Support',
+                        onTap: () => _open(const HelpSupport()),
+                      ),
+                      _menuItem(
+                        icon: Icons.description_outlined,
+                        iconColor: Colors.black,
+                        title: 'Terms & Privacy',
+                        onTap: () => _open(const TermPrivacy()),
+                      ),
+                      // const SizedBox(height: 2),
+                      _logoutItem(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -2569,323 +2569,326 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
         statusBarBrightness: Brightness.dark,
       ), 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F2F7),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-      
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLocationCard(),
-      
-                      // const Text(
-                      //   'Select Your Package',
-                      //   style: TextStyle(
-                      //     fontSize: 18,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 8),
-                      // Row(
-                      //   children: [
-                      //     Expanded(
-                      //       child: _packageTypeCard(
-                      //         title: 'Document',
-                      //         icon: Icons.mail_outline,
-                      //         packageType: 'Document',
-                      //       ),
-                      //     ),
-                      //     const SizedBox(width: 18),
-                      //     Expanded(
-                      //       child: _packageTypeCard(
-                      //         title: 'Non-document',
-                      //         icon: Icons.inventory_2_outlined,
-                      //         packageType: 'Non-document',
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-                      // const Text(
-                      //   'Select Package Size',
-                      //   style: TextStyle(
-                      //     fontSize: 18,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 8),
-      
-                      // Wrap(
-                      //   spacing: 8,
-                      //   children: [
-                      //     _packageSizeChip('0 - 500g'),
-                      //     _packageSizeChip('500g - 1kg'),
-                      //     _packageSizeChip('Greater than 1kg'),
-                      //   ],
-                      // ),
-      
-                      // const SizedBox(height: 18),
-      
-                      // const Text(
-                      //   'Enter Package Details',
-                      //   style: TextStyle(
-                      //     fontSize: 18,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 10),
-      
-                      // Row(
-                      //   children: [
-                      //     const SizedBox(
-                      //       width: 190,
-                      //       child: Text(
-                      //         'Number of Total Pieces :',
-                      //         style: TextStyle(
-                      //           fontSize: 13,
-                      //           fontWeight: FontWeight.bold,
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     Expanded(
-                      //       child: _textField(
-                      //         controller: piecesController,
-                      //         hintText: '1',
-                      //         keyboardType: TextInputType.number,
-                      //         onChanged: _onPiecesChanged,
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-      
-                      // const SizedBox(height: 8),
-      
-                      // Row(
-                      //   crossAxisAlignment: CrossAxisAlignment.start,
-                      //   children: [
-                      //     const SizedBox(
-                      //       width: 190,
-                      //       child: Padding(
-                      //         padding: EdgeInsets.only(top: 14),
-                      //         child: Text(
-                      //           'Approximate Weight (KG) :',
-                      //           style: TextStyle(
-                      //             fontSize: 13,
-                      //             fontWeight: FontWeight.bold,
-                      //           ),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     Expanded(
-                      //       child: Column(
-                      //         crossAxisAlignment: CrossAxisAlignment.start,
-                      //         children: [
-                      //           _textField(
-                      //             controller: approximateWeightController,
-                      //             hintText: 'e.g., 2.5',
-                      //             keyboardType: TextInputType.number,
-                      //           ),
-                      //           if (selectedPackageSize != 'Greater than 1kg')
-                      //             Padding(
-                      //               padding: const EdgeInsets.only(
-                      //                 left: 4,
-                      //                 top: 4,
-                      //               ),
-                      //               child: Text(
-                      //                 '💡 Weight set to '
-                      //                 '${approximateWeightController.text}kg '
-                      //                 'for this size',
-                      //                 style: const TextStyle(
-                      //                   color: Color(0xFF536078),
-                      //                   fontSize: 12,
-                      //                 ),
-                      //               ),
-                      //             ),
-                      //         ],
-                      //       ),
-                      //     ),
-                      //   ],
-                      // ),
-      
-                      // if (selectedPackageType == 'Non-document') ...[
-                      //   const SizedBox(height: 16),
-                      //   _packageBoxesWidget(),
-                      // ],
-      
-                      // const Text(
-                      //   'PACKAGE DESCRIPTION',
-                      //   style: TextStyle(
-                      //     color: Color(0xFF667085),
-                      //     fontSize: 12,
-                      //     fontWeight: FontWeight.w600,
-                      //     letterSpacing: .6,
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 6),
-      
-                      // TextField(
-                      //   controller: packageController,
-                      //   decoration: _inputDecoration(
-                      //     'e.g. Documents, parcel, spare parts...',
-                      //   ),
-                      // ),
-                      // const SizedBox(height: 16),
-                      if (_pickupLatitude != null &&
-                          _pickupLongitude != null &&
-                          _dropLatitude != null &&
-                          _dropLongitude != null) ...[
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 300,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: gmaps.GoogleMap(
-                              initialCameraPosition: gmaps.CameraPosition(
-                                target: const gmaps.LatLng(22.5726, 88.3639),
-                                zoom: 12,
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _buildHeader(context),
+                  
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildLocationCard(),
+                  
+                        // const Text(
+                        //   'Select Your Package',
+                        //   style: TextStyle(
+                        //     fontSize: 18,
+                        //     fontWeight: FontWeight.bold,
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 8),
+                        // Row(
+                        //   children: [
+                        //     Expanded(
+                        //       child: _packageTypeCard(
+                        //         title: 'Document',
+                        //         icon: Icons.mail_outline,
+                        //         packageType: 'Document',
+                        //       ),
+                        //     ),
+                        //     const SizedBox(width: 18),
+                        //     Expanded(
+                        //       child: _packageTypeCard(
+                        //         title: 'Non-document',
+                        //         icon: Icons.inventory_2_outlined,
+                        //         packageType: 'Non-document',
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                        // const Text(
+                        //   'Select Package Size',
+                        //   style: TextStyle(
+                        //     fontSize: 18,
+                        //     fontWeight: FontWeight.bold,
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 8),
+                  
+                        // Wrap(
+                        //   spacing: 8,
+                        //   children: [
+                        //     _packageSizeChip('0 - 500g'),
+                        //     _packageSizeChip('500g - 1kg'),
+                        //     _packageSizeChip('Greater than 1kg'),
+                        //   ],
+                        // ),
+                  
+                        // const SizedBox(height: 18),
+                  
+                        // const Text(
+                        //   'Enter Package Details',
+                        //   style: TextStyle(
+                        //     fontSize: 18,
+                        //     fontWeight: FontWeight.bold,
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 10),
+                  
+                        // Row(
+                        //   children: [
+                        //     const SizedBox(
+                        //       width: 190,
+                        //       child: Text(
+                        //         'Number of Total Pieces :',
+                        //         style: TextStyle(
+                        //           fontSize: 13,
+                        //           fontWeight: FontWeight.bold,
+                        //         ),
+                        //       ),
+                        //     ),
+                        //     Expanded(
+                        //       child: _textField(
+                        //         controller: piecesController,
+                        //         hintText: '1',
+                        //         keyboardType: TextInputType.number,
+                        //         onChanged: _onPiecesChanged,
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                  
+                        // const SizedBox(height: 8),
+                  
+                        // Row(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   children: [
+                        //     const SizedBox(
+                        //       width: 190,
+                        //       child: Padding(
+                        //         padding: EdgeInsets.only(top: 14),
+                        //         child: Text(
+                        //           'Approximate Weight (KG) :',
+                        //           style: TextStyle(
+                        //             fontSize: 13,
+                        //             fontWeight: FontWeight.bold,
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ),
+                        //     Expanded(
+                        //       child: Column(
+                        //         crossAxisAlignment: CrossAxisAlignment.start,
+                        //         children: [
+                        //           _textField(
+                        //             controller: approximateWeightController,
+                        //             hintText: 'e.g., 2.5',
+                        //             keyboardType: TextInputType.number,
+                        //           ),
+                        //           if (selectedPackageSize != 'Greater than 1kg')
+                        //             Padding(
+                        //               padding: const EdgeInsets.only(
+                        //                 left: 4,
+                        //                 top: 4,
+                        //               ),
+                        //               child: Text(
+                        //                 '💡 Weight set to '
+                        //                 '${approximateWeightController.text}kg '
+                        //                 'for this size',
+                        //                 style: const TextStyle(
+                        //                   color: Color(0xFF536078),
+                        //                   fontSize: 12,
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //         ],
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                  
+                        // if (selectedPackageType == 'Non-document') ...[
+                        //   const SizedBox(height: 16),
+                        //   _packageBoxesWidget(),
+                        // ],
+                  
+                        // const Text(
+                        //   'PACKAGE DESCRIPTION',
+                        //   style: TextStyle(
+                        //     color: Color(0xFF667085),
+                        //     fontSize: 12,
+                        //     fontWeight: FontWeight.w600,
+                        //     letterSpacing: .6,
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 6),
+                  
+                        // TextField(
+                        //   controller: packageController,
+                        //   decoration: _inputDecoration(
+                        //     'e.g. Documents, parcel, spare parts...',
+                        //   ),
+                        // ),
+                        // const SizedBox(height: 16),
+                        if (_pickupLatitude != null &&
+                            _pickupLongitude != null &&
+                            _dropLatitude != null &&
+                            _dropLongitude != null) ...[
+                          const SizedBox(height: 6),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 300,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: gmaps.GoogleMap(
+                                initialCameraPosition: gmaps.CameraPosition(
+                                  target: const gmaps.LatLng(22.5726, 88.3639),
+                                  zoom: 12,
+                                ),
+                                markers: {
+                                  gmaps.Marker(
+                                    markerId: const gmaps.MarkerId('pickup'),
+                                    draggable: true,
+                                    position: gmaps.LatLng(
+                                      _pickupLatitude!,
+                                      _pickupLongitude!,
+                                    ),
+                                    onDragEnd: (location) => unawaited(
+                                      _updateLocationFromDraggedMarker(
+                                        pickup: true,
+                                        location: location,
+                                      ),
+                                    ),
+                                    icon:
+                                        gmaps.BitmapDescriptor.defaultMarkerWithHue(
+                                          gmaps.BitmapDescriptor.hueYellow,
+                                        ),
+                                    infoWindow: const gmaps.InfoWindow(
+                                      title: 'Pickup',
+                                    ),
+                                  ),
+                                  gmaps.Marker(
+                                    markerId: const gmaps.MarkerId('drop'),
+                                    draggable: true,
+                                    position: gmaps.LatLng(
+                                      _dropLatitude!,
+                                      _dropLongitude!,
+                                    ),
+                                    onDragEnd: (location) => unawaited(
+                                      _updateLocationFromDraggedMarker(
+                                        pickup: false,
+                                        location: location,
+                                      ),
+                                    ),
+                                    icon:
+                                        gmaps.BitmapDescriptor.defaultMarkerWithHue(
+                                          gmaps.BitmapDescriptor.hueAzure,
+                                        ),
+                                    infoWindow: const gmaps.InfoWindow(
+                                      title: 'Drop',
+                                    ),
+                                  ),
+                                },
+                                polylines: {
+                                  gmaps.Polyline(
+                                    polylineId: const gmaps.PolylineId(
+                                      'pickup_drop_route',
+                                    ),
+                                    points: _routePoints.isEmpty
+                                        ? [
+                                            gmaps.LatLng(
+                                              _pickupLatitude!,
+                                              _pickupLongitude!,
+                                            ),
+                                            gmaps.LatLng(
+                                              _dropLatitude!,
+                                              _dropLongitude!,
+                                            ),
+                                          ]
+                                        : _routePoints,
+                                    color: blue,
+                                    width: 5,
+                                  ),
+                                },
+                                zoomControlsEnabled: false,
+                                myLocationButtonEnabled: false,
+                                mapToolbarEnabled: false,
                               ),
-                              markers: {
-                                gmaps.Marker(
-                                  markerId: const gmaps.MarkerId('pickup'),
-                                  draggable: true,
-                                  position: gmaps.LatLng(
-                                    _pickupLatitude!,
-                                    _pickupLongitude!,
-                                  ),
-                                  onDragEnd: (location) => unawaited(
-                                    _updateLocationFromDraggedMarker(
-                                      pickup: true,
-                                      location: location,
-                                    ),
-                                  ),
-                                  icon:
-                                      gmaps.BitmapDescriptor.defaultMarkerWithHue(
-                                        gmaps.BitmapDescriptor.hueYellow,
-                                      ),
-                                  infoWindow: const gmaps.InfoWindow(
-                                    title: 'Pickup',
-                                  ),
-                                ),
-                                gmaps.Marker(
-                                  markerId: const gmaps.MarkerId('drop'),
-                                  draggable: true,
-                                  position: gmaps.LatLng(
-                                    _dropLatitude!,
-                                    _dropLongitude!,
-                                  ),
-                                  onDragEnd: (location) => unawaited(
-                                    _updateLocationFromDraggedMarker(
-                                      pickup: false,
-                                      location: location,
-                                    ),
-                                  ),
-                                  icon:
-                                      gmaps.BitmapDescriptor.defaultMarkerWithHue(
-                                        gmaps.BitmapDescriptor.hueAzure,
-                                      ),
-                                  infoWindow: const gmaps.InfoWindow(
-                                    title: 'Drop',
-                                  ),
-                                ),
-                              },
-                              polylines: {
-                                gmaps.Polyline(
-                                  polylineId: const gmaps.PolylineId(
-                                    'pickup_drop_route',
-                                  ),
-                                  points: _routePoints.isEmpty
-                                      ? [
-                                          gmaps.LatLng(
-                                            _pickupLatitude!,
-                                            _pickupLongitude!,
-                                          ),
-                                          gmaps.LatLng(
-                                            _dropLatitude!,
-                                            _dropLongitude!,
-                                          ),
-                                        ]
-                                      : _routePoints,
-                                  color: blue,
-                                  width: 5,
-                                ),
-                              },
-                              zoomControlsEnabled: false,
-                              myLocationButtonEnabled: false,
-                              mapToolbarEnabled: false,
                             ),
                           ),
-                        ),
-                      ],
-                      // ignore: dead_code
-                      if (showWeightField) ...[
-                        const Text(
-                          'APPROX. WEIGHT',
-                          style: TextStyle(
-                            color: Color(0xFF667085),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: .6,
+                        ],
+                        // ignore: dead_code
+                        if (showWeightField) ...[
+                          const Text(
+                            'APPROX. WEIGHT',
+                            style: TextStyle(
+                              color: Color(0xFF667085),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: .6,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: weightController,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                enabled: false,
-                                readOnly: false,
-                                decoration: _inputDecoration('2 kg'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Container(
-                              width: 90,
-                              height: 42,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: const Color(0xFFE0E2E8),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: weightController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  enabled: false,
+                                  readOnly: false,
+                                  decoration: _inputDecoration('2 kg'),
                                 ),
                               ),
-                              child: const Text(
-                                'kg',
-                                style: TextStyle(
-                                  color: Color(0xFF667085),
-                                  fontSize: 14,
+                              const SizedBox(width: 10),
+                              Container(
+                                width: 90,
+                                height: 42,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: const Color(0xFFE0E2E8),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'kg',
+                                  style: TextStyle(
+                                    color: Color(0xFF667085),
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -24),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
-                  child: _chooseVehicleButton(),
+                Transform.translate(
+                  offset: const Offset(0, -24),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+                    child: _chooseVehicleButton(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

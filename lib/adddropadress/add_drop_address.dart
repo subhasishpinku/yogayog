@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:yogayog/adddropadress/provider/add_drop_address_provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -61,82 +62,90 @@ class _AddDropAddressState extends State<AddDropAddress> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AddDropAddressProvider>();
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _field('FULL NAME', 'John Doe', _name),
-                      _field(
-                        'MOBILE NUMBER',
-                        '9876543210',
-                        _mobile,
-                        type: TextInputType.phone,
-                      ),
-                      _field('HOUSE NUMBER', '12A', _house),
-                      _field('STREET', 'Main Road', _street),
-                      Row(
-                        children: [
-                          Expanded(child: _field('CITY', 'Delhi', _city)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _field(
-                              'PIN CODE',
-                              '110001',
-                              _pin,
-                              type: TextInputType.number,
+    const black = AppColors.primaryMain;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ), 
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F4FA),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _field('FULL NAME', 'John Doe', _name),
+                        _field(
+                          'MOBILE NUMBER',
+                          '9876543210',
+                          _mobile,
+                          type: TextInputType.phone,
+                        ),
+                        _field('HOUSE NUMBER', '12A', _house),
+                        _field('STREET', 'Main Road', _street),
+                        Row(
+                          children: [
+                            Expanded(child: _field('CITY', 'Delhi', _city)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _field(
+                                'PIN CODE',
+                                '110001',
+                                _pin,
+                                type: TextInputType.number,
+                              ),
                             ),
+                          ],
+                        ),
+                        _field('DISTRICT', 'Central Delhi', _district),
+                        _field('STATE', 'Delhi', _state),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 57,
+                          child: ElevatedButton(
+                            onPressed: provider.isLoading ? null : _saveAddress,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryButton,
+                              foregroundColor: AppColors.primaryBlue,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                            ),
+                            child: provider.isLoading
+                                ? const CircularProgressIndicator()
+                                : const Text(
+                                    'Save Address',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                        if (provider.errorMessage != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            provider.errorMessage!,
+                            style: const TextStyle(color: Colors.red),
                           ),
                         ],
-                      ),
-                      _field('DISTRICT', 'Central Delhi', _district),
-                      _field('STATE', 'Delhi', _state),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 57,
-                        child: ElevatedButton(
-                          onPressed: provider.isLoading ? null : _saveAddress,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryButton,
-                            foregroundColor: AppColors.primaryBlue,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                          ),
-                          child: provider.isLoading
-                              ? const CircularProgressIndicator()
-                              : const Text(
-                                  'Save Address',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                        ),
-                      ),
-                      if (provider.errorMessage != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          provider.errorMessage!,
-                          style: const TextStyle(color: Colors.red),
-                        ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

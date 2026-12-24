@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yogayog/constants/app_colors.dart';
 
 class HelpSupport extends StatefulWidget {
@@ -71,7 +72,7 @@ class _HelpSupportState extends State<HelpSupport> {
                     Icons.phone_outlined,
                     'Call Us',
                     'Speak to support',
-                    _showMessage,
+                    _callSupport,
                   ),
                 ),
               ],
@@ -222,7 +223,7 @@ class _HelpSupportState extends State<HelpSupport> {
             ),
           ),
           TextButton(
-            onPressed: () => _showMessage('Email support selected'),
+            onPressed: _openSupportEmail,
             child: const Text('Contact', style: TextStyle(color: blue)),
           ),
         ],
@@ -234,5 +235,32 @@ class _HelpSupportState extends State<HelpSupport> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text('$message selected')));
+  }
+
+  Future<void> _callSupport(String title) async {
+    if (title != 'Call Us') {
+      _showMessage(title);
+      return;
+    }
+
+    final launched = await launchUrl(
+      Uri(scheme: 'tel', path: '8910539934'),
+    );
+    if (!launched && mounted) {
+      _showMessage('Unable to open phone dialer');
+    }
+  }
+
+  Future<void> _openSupportEmail() async {
+    final launched = await launchUrl(
+      Uri(
+        scheme: 'mailto',
+        path: 'cs@yogayog.com',
+        queryParameters: const {'subject': 'Yogayog Support'},
+      ),
+    );
+    if (!launched && mounted) {
+      _showMessage('Unable to open email app');
+    }
   }
 }

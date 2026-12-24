@@ -41,69 +41,83 @@ class _BookingSuccessState extends State<BookingSuccess> {
       ), 
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 92, 18, 28),
-            child: Column(
-              children: [
-                const _SuccessIcon(),
-                const SizedBox(height: 20),
-                const Text(
-                  'Booking Confirmed!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
-                ),
-                // const SizedBox(height: 8),
-                // const Text(
-                //   'Shipment booked on behalf of Rahul Das.\nRider will pickup before 4:00 PM today.',
-                //   textAlign: TextAlign.center,
-                //   style: TextStyle(
-                //     color: Color(0xFF667085),
-                //     fontSize: 14,
-                //     height: 1.5,
-                //   ),
-                // ),
-                const SizedBox(height: 21),
-                _TrackingCard(orderId: widget.order?.orderId ?? ''),
-                const SizedBox(height: 20),
-                if (widget.order != null) ...[
-                  _InvoiceCard(order: widget.order!),
+        body: Column(
+          children: [
+            Container(
+              height: MediaQuery.paddingOf(context).top,
+              color: Colors.black,
+            ),
+            Expanded(
+              child: Container(
+                color: const Color(0xFFF2F2F7),
+                child: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 92, 18, 28),
+                    child: Column(
+                children: [
+                  const _SuccessIcon(),
                   const SizedBox(height: 20),
-                ],
-                // const _CommissionCard(),
-                // const SizedBox(height: 21),
-                SizedBox(
-                  height: 57,
-                  child: Row(
-                    children: [
-                      // Expanded(
-                      //   child: ElevatedButton(
-                      //     onPressed: () {
-                      //       Navigator.push(
-                      //         context,
-                      //         MaterialPageRoute(
-                      //           builder: (context) => const PaperworkRequired(),
-                      //         ),
-                      //       );
-                      //     },
-                      //     style: _actionButtonStyle(),
-                      //     child: const Text('Upload'),
-                      //   ),
-                      // ),
-                      // const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: _backToHome,
-                          style: _actionButtonStyle(),
-                          child: const Text('Back to Home'),
+                  const Text(
+                    'Booking Confirmed!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+                  ),
+                  // const SizedBox(height: 8),
+                  // const Text(
+                  //   'Shipment booked on behalf of Rahul Das.\nRider will pickup before 4:00 PM today.',
+                  //   textAlign: TextAlign.center,
+                  //   style: TextStyle(
+                  //     color: Color(0xFF667085),
+                  //     fontSize: 14,
+                  //     height: 1.5,
+                  //   ),
+                  // ),
+                  const SizedBox(height: 21),
+                  _TrackingCard(orderId: widget.order?.orderId ?? ''),
+                  const SizedBox(height: 20),
+                  if (widget.order != null) ...[
+                    _InvoiceCard(order: widget.order!),
+                    const SizedBox(height: 20),
+                  ],
+                  // const _CommissionCard(),
+                  // const SizedBox(height: 21),
+                  SizedBox(
+                    height: 57,
+                    child: Row(
+                      children: [
+                        // Expanded(
+                        //   child: ElevatedButton(
+                        //     onPressed: () {
+                        //       Navigator.push(
+                        //         context,
+                        //         MaterialPageRoute(
+                        //           builder: (context) => const PaperworkRequired(),
+                        //         ),
+                        //       );
+                        //     },
+                        //     style: _actionButtonStyle(),
+                        //     child: const Text('Upload'),
+                        //   ),
+                        // ),
+                        // const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _backToHome,
+                            style: _actionButtonStyle(),
+                            child: const Text('Back to Home'),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ],
+                    ),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

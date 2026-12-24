@@ -30,129 +30,132 @@ AnnotatedRegion<SystemUiOverlayStyle>(
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F3F8),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-      
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(10, 12, 10, 20),
-                  children: [
-                    const Text(
-                      'LOCAL RIDES · INSTANT BOOKING',
-                      style: TextStyle(
-                        color: Color(0xFF8A8F9C),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _buildHeader(context),
+                  
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(10, 12, 10, 20),
+                    children: [
+                      const Text(
+                        'LOCAL RIDES · INSTANT BOOKING',
+                        style: TextStyle(
+                          color: Color(0xFF8A8F9C),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
                       ),
-                    ),
-      
-                    const SizedBox(height: 10),
-      
-                    _localRideCard(
-                      icon: '🏍️',
-                      title: 'Bike',
-                      description: 'Small parcels, docs, within city',
-                      price: '₹49',
-                      weight: 'Up to 20 kg',
-                      time: 'Pickup in 15 min',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BikeLocalScreen(),
-                          ),
-                        );
-                      },
-                    ),
-      
-                    const SizedBox(height: 12),
-      
-                    _localRideCard(
-                      icon: '🚚',
-                      title: 'Truck',
-                      description: 'Bulk goods, furniture, within city',
-                      price: '₹399',
-                      weight: 'Up to 1,500 kg',
-                      time: 'Pickup in 45 min',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const TruckLocalScreen(),
-                          ),
-                        );
-                      },
-                    ),
-      
-                    const SizedBox(height: 28),
-      
-                    const Text(
-                      'LONG DISTANCE & FREIGHT',
-                      style: TextStyle(
-                        color: Color(0xFF8A8F9C),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
+                  
+                      const SizedBox(height: 10),
+                  
+                      _localRideCard(
+                        icon: '🏍️',
+                        title: 'Bike',
+                        description: 'Small parcels, docs, within city',
+                        price: '₹49',
+                        weight: 'Up to 20 kg',
+                        time: 'Pickup in 15 min',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const BikeLocalScreen(),
+                            ),
+                          );
+                        },
                       ),
-                    ),
-      
-                    const SizedBox(height: 10),
-      
-                    _freightCard(
-                      icon: '🚛',
-                      title: 'National Delivery',
-                      description: 'Door-to-door across India',
-                      buttonText: 'Get Instant Quote →',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const NationalDetails(),
-                          ),
-                        );
-                      },
-                    ),
-      
-                    const SizedBox(height: 12),
-      
-                    _freightCard(
-                      icon: '✈️',
-                      title: 'International Exports',
-                      description: 'Ship out of India — all docs handled',
-                      buttonText: 'Start Export Shipment →',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const InternationalDetails(),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-      
-                    _freightCard(
-                      icon: '✈️',
-                      title: 'International Import',
-                      description: 'Ship out of India — all docs handled',
-                      buttonText: 'Start Export Shipment →',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const InternationalImport(),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                  
+                      const SizedBox(height: 12),
+                  
+                      _localRideCard(
+                        icon: '🚚',
+                        title: 'Truck',
+                        description: 'Bulk goods, furniture, within city',
+                        price: '₹399',
+                        weight: 'Up to 1,500 kg',
+                        time: 'Pickup in 45 min',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const TruckLocalScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                  
+                      const SizedBox(height: 28),
+                  
+                      const Text(
+                        'LONG DISTANCE & FREIGHT',
+                        style: TextStyle(
+                          color: Color(0xFF8A8F9C),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                  
+                      const SizedBox(height: 10),
+                  
+                      _freightCard(
+                        icon: '🚛',
+                        title: 'National Delivery',
+                        description: 'Door-to-door across India',
+                        buttonText: 'Get Instant Quote →',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const NationalDetails(),
+                            ),
+                          );
+                        },
+                      ),
+                  
+                      const SizedBox(height: 12),
+                  
+                      _freightCard(
+                        icon: '✈️',
+                        title: 'International Exports',
+                        description: 'Ship out of India — all docs handled',
+                        buttonText: 'Start Export Shipment →',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const InternationalDetails(),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                  
+                      _freightCard(
+                        icon: '✈️',
+                        title: 'International Import',
+                        description: 'Ship out of India — all docs handled',
+                        buttonText: 'Start Export Shipment →',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const InternationalImport(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -151,27 +151,30 @@ class _PaymentScreenState extends State<PaymentScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
-        body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  children: [
-                    _securityNotice(),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Select Payment Method',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 14),
-                    _paymentMethods(),
-                  ],
+        backgroundColor: black,
+        body: Container(
+          color:  const Color(0xFFF2F2F7),
+          child: SafeArea(
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    children: [
+                      _securityNotice(),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Select Payment Method',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 14),
+                      _paymentMethods(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: SafeArea(

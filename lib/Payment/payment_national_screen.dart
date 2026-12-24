@@ -151,61 +151,78 @@ class _PaymentNationalScreenState extends State<PaymentNationalScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
-        body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                  children: [
-                    _securityNotice(),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Select Payment Method',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            Container(
+              height: MediaQuery.paddingOf(context).top,
+              color: Colors.black,
+            ),
+            Expanded(
+              child: Container(
+                color: const Color(0xFFF2F2F7),
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                    children: [
+                      _securityNotice(),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Select Payment Method',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    _paymentMethods(),
-                  ],
+                      const SizedBox(height: 14),
+                      _paymentMethods(),
+                    ],
+                  ),
+                ),
+              ],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: context.watch<PaymentNationalProvider>().isLoading
-                    ? null
-                    : _processPayment,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryButton,
-                  foregroundColor: Colors.black,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+        bottomNavigationBar: Container(
+          color:  const Color(0xFFF2F2F7),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: context.watch<PaymentNationalProvider>().isLoading
+                      ? null
+                      : _processPayment,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryButton,
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  child: context.watch<PaymentNationalProvider>().isLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Process Payment →'),
                 ),
-                child: context.watch<PaymentNationalProvider>().isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Process Payment →'),
               ),
             ),
           ),

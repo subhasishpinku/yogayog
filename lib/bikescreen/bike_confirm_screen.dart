@@ -217,101 +217,107 @@ class _BikeConfirmScreemState extends State<BikeConfirmScreem> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F2F7),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-      
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 3),
-      
-                      _buildSummaryCard(),
-      
-                      const SizedBox(height: 12),
-      
-                      _buildDropContactCard(),
-      
-                      const SizedBox(height: 12),
-      
-                      // const Text(
-                      //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
-                      //   style: TextStyle(
-                      //     color: Color(0xFF667085),
-                      //     fontSize: 11,
-                      //     fontWeight: FontWeight.bold,
-                      //     letterSpacing: .6,
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 6),
-      
-                      // TextField(
-                      //   controller: instructionController,
-                      //   maxLines: 1,
-                      //   decoration: InputDecoration(
-                      //     hintText: 'e.g. Call on arrival, leave at gate...',
-                      //     hintStyle: const TextStyle(
-                      //       color: Color(0xFF8A8F9C),
-                      //       fontSize: 14,
-                      //     ),
-                      //     filled: true,
-                      //     fillColor: Colors.white,
-                      //     contentPadding: const EdgeInsets.symmetric(
-                      //       horizontal: 16,
-                      //       vertical: 15,
-                      //     ),
-                      //     border: OutlineInputBorder(
-                      //       borderRadius: BorderRadius.circular(14),
-                      //       borderSide: BorderSide.none,
-                      //     ),
-                      //   ),
-                      // ),
-      
-                      // const SizedBox(height: 26),
-                      // _buildCommissionCard(),
-                      // const SizedBox(height: 12),
-                      // _buildDocumentNotice(),
-      
-                      /*
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: _proceedToPayment,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: yellow,
-                            foregroundColor: blue,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _buildHeader(context),
+                  
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 3),
+                  
+                        _buildSummaryCard(),
+                  
+                        const SizedBox(height: 12),
+                  
+                        _buildDropContactCard(),
+                  
+                        const SizedBox(height: 12),
+                  
+                        // const Text(
+                        //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
+                        //   style: TextStyle(
+                        //     color: Color(0xFF667085),
+                        //     fontSize: 11,
+                        //     fontWeight: FontWeight.bold,
+                        //     letterSpacing: .6,
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 6),
+                  
+                        // TextField(
+                        //   controller: instructionController,
+                        //   maxLines: 1,
+                        //   decoration: InputDecoration(
+                        //     hintText: 'e.g. Call on arrival, leave at gate...',
+                        //     hintStyle: const TextStyle(
+                        //       color: Color(0xFF8A8F9C),
+                        //       fontSize: 14,
+                        //     ),
+                        //     filled: true,
+                        //     fillColor: Colors.white,
+                        //     contentPadding: const EdgeInsets.symmetric(
+                        //       horizontal: 16,
+                        //       vertical: 15,
+                        //     ),
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(14),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //   ),
+                        // ),
+                  
+                        // const SizedBox(height: 26),
+                        // _buildCommissionCard(),
+                        // const SizedBox(height: 12),
+                        // _buildDocumentNotice(),
+                  
+                        /*
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: _proceedToPayment,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: yellow,
+                              foregroundColor: blue,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
                             ),
-                          ),
-                          child: const Text(
-                            'Proceed to Payment →',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
+                            child: const Text(
+                              'Proceed to Payment →',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      */
-                    ],
+                        */
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: _buildBookingActions(),
+        bottomNavigationBar: Container(
+          color:  const Color(0xFFF2F2F7),
+          child: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: _buildBookingActions(),
+          ),
         ),
       ),
     );

@@ -30,27 +30,30 @@ class _MyWalletState extends State<MyWallet> {
         statusBarBrightness: Brightness.dark,
       ), 
       child: Scaffold(
-        backgroundColor: _pageBackground,
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                  children: [
-                    _balanceCard(),
-                    const SizedBox(height: 14),
-                    _summaryCards(),
-                    const SizedBox(height: 16),
-                    _sectionHeader(),
-                    const SizedBox(height: 10),
-                    _transactionCard(),
-                  ],
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                    children: [
+                      _balanceCard(),
+                      const SizedBox(height: 14),
+                      _summaryCards(),
+                      const SizedBox(height: 16),
+                      _sectionHeader(),
+                      const SizedBox(height: 10),
+                      _transactionCard(),
+                    ],
+                  ),
                 ),
-              ),
-              // _bottomNavigation(),
-            ],
+                // _bottomNavigation(),
+              ],
+            ),
           ),
         ),
       ),

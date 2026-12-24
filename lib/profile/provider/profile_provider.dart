@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/core/network/api_client.dart';
 import 'package:yogayog/core/services/profile_service.dart';
@@ -14,6 +15,41 @@ class ProfileProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  Future<bool> updateProfile({
+    required String name,
+    required String address,
+    required String pincode,
+    required String city,
+    required String state,
+    XFile? file,
+  }) async {
+    if (_isLoading) return false;
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _service.updateProfile(
+        name: name,
+        address: address,
+        pincode: pincode,
+        city: city,
+        state: state,
+        file: file,
+      );
+      return true;
+    } on ProfileException catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (_) {
+      _errorMessage = 'Something went wrong while updating profile.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<bool> logout() async {
     _isLoading = true;

@@ -65,7 +65,7 @@ class _RefundsState extends State<Refunds> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'My claims',
+                'My Tickets',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
               ),
               SizedBox(height: 3),

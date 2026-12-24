@@ -131,100 +131,103 @@ class _BranchAddressesState extends State<BranchAddresses> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4F8),
-        body: Column(
-          children: [
-            const _BranchHeader(),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(7, 8, 7, 24),
-                itemCount: provider.isLoading || provider.branches.isEmpty
-                    ? 1
-                    : provider.branches.length,
-                itemBuilder: (context, index) {
-                  if (provider.isLoading) {
-                    return const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  if (provider.errorMessage != null) {
-                    return Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(provider.errorMessage!),
-                    );
-                  }
-                  if (provider.branches.isEmpty) {
-                    return SizedBox(
-                      width: double.infinity,
-                      height: MediaQuery.sizeOf(context).height * 0.65,
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Card(
-                            elevation: 2,
-                            margin: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 28,
-                                vertical: 30,
+        backgroundColor: _green,
+        body: Container(
+          color:  const Color(0xFFF2F2F7),
+          child: Column(
+            children: [
+              const _BranchHeader(),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(7, 8, 7, 24),
+                  itemCount: provider.isLoading || provider.branches.isEmpty
+                      ? 1
+                      : provider.branches.length,
+                  itemBuilder: (context, index) {
+                    if (provider.isLoading) {
+                      return const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (provider.errorMessage != null) {
+                      return Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(provider.errorMessage!),
+                      );
+                    }
+                    if (provider.branches.isEmpty) {
+                      return SizedBox(
+                        width: double.infinity,
+                        height: MediaQuery.sizeOf(context).height * 0.65,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Card(
+                              elevation: 2,
+                              margin: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
                               ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 64,
-                                    height: 64,
-                                    decoration: BoxDecoration(
-                                      color: Colors.red.shade50,
-                                      shape: BoxShape.circle,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 28,
+                                  vertical: 30,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 64,
+                                      height: 64,
+                                      decoration: BoxDecoration(
+                                        color: Colors.red.shade50,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.close_rounded,
+                                        color: Colors.red.shade400,
+                                        size: 38,
+                                      ),
                                     ),
-                                    child: Icon(
-                                      Icons.close_rounded,
-                                      color: Colors.red.shade400,
-                                      size: 38,
+                                    const SizedBox(height: 16),
+                                    const Text(
+                                      'No nearby branches found',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.black87,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  const Text(
-                                    'No nearby branches found',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.black87,
+                                    const SizedBox(height: 7),
+                                    Text(
+                                      'Please try again from a different location.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.grey.shade600,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 7),
-                                  Text(
-                                    'Please try again from a different location.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      );
+                    }
+                    final branch = provider.branches[index];
+                    return _BranchCard(
+                      branch: branch,
+                      onCall: () => _callBranch(branch.phone),
+                      onDirections: () => _openDirections(branch),
                     );
-                  }
-                  final branch = provider.branches[index];
-                  return _BranchCard(
-                    branch: branch,
-                    onCall: () => _callBranch(branch.phone),
-                    onDirections: () => _openDirections(branch),
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

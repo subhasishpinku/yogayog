@@ -70,48 +70,54 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F2F7),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(context),
-      
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-                  children: [
-                    const SizedBox(height: 14),
-      
-                    ...List.generate(
-                      vehicles.length,
-                      (index) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _vehicleCard(index),
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _header(context),
+                  
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
+                    children: [
+                      const SizedBox(height: 14),
+                  
+                      ...List.generate(
+                        vehicles.length,
+                        (index) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _vehicleCard(index),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          child: SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _continueToConfirm,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: yellow,
-                foregroundColor: blue,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+        bottomNavigationBar: Container(
+          color:  const Color(0xFFF2F2F7),
+          child: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            child: SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _continueToConfirm,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: yellow,
+                  foregroundColor: blue,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-              ),
-              child: const Text(
-                'Continue →',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                child: const Text(
+                  'Continue →',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
               ),
             ),
           ),

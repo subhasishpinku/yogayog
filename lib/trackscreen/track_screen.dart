@@ -42,31 +42,34 @@ class _TrackScreenState extends State<TrackScreen> {
         statusBarBrightness: Brightness.dark,
       ), 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _topHeader(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
-                  children: [
-                    _riderCard(),
-                    const SizedBox(height: 12),
-                    _etaCard(),
-                    const SizedBox(height: 12),
-                    _stats(),
-                    const SizedBox(height: 15),
-                    const Text(
-                      'Status Updates',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 12),
-                    _timeline(),
-                  ],
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _topHeader(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+                    children: [
+                      _riderCard(),
+                      const SizedBox(height: 12),
+                      _etaCard(),
+                      const SizedBox(height: 12),
+                      _stats(),
+                      const SizedBox(height: 15),
+                      const Text(
+                        'Status Updates',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 12),
+                      _timeline(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

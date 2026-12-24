@@ -264,53 +264,56 @@ class _ConfirmOrderState extends State<ConfirmOrderExport> {
         statusBarBrightness: Brightness.dark,
       ),  
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _courierSummary(),
-                      const SizedBox(height: 14),
-      
-                      _priceDetails(),
-                      const SizedBox(height: 14),
-                      _dropDetails(),
-                      const SizedBox(height: 14),
-                      // _notice(),
-                      // const SizedBox(height: 16),
-                      // const Text(
-                      //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
-                      //   style: TextStyle(
-                      //     color: Color(0xFF6B6B73),
-                      //     fontSize: 12,
-                      //     fontWeight: FontWeight.bold,
-                      //   ),
-                      // ),
-                      // const SizedBox(height: 7),
-                      // TextField(
-                      //   controller: instructionController,
-                      //   maxLines: 3,
-                      //   decoration: InputDecoration(
-                      //     hintText: 'e.g. Fragile, call before delivery',
-                      //     filled: true,
-                      //     fillColor: Colors.white,
-                      //     border: OutlineInputBorder(
-                      //       borderRadius: BorderRadius.circular(15),
-                      //       borderSide: BorderSide.none,
-                      //     ),
-                      //   ),
-                      // ),
-                    ],
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _courierSummary(),
+                        const SizedBox(height: 14),
+                  
+                        _priceDetails(),
+                        const SizedBox(height: 14),
+                        _dropDetails(),
+                        const SizedBox(height: 14),
+                        // _notice(),
+                        // const SizedBox(height: 16),
+                        // const Text(
+                        //   'DELIVERY INSTRUCTIONS (OPTIONAL)',
+                        //   style: TextStyle(
+                        //     color: Color(0xFF6B6B73),
+                        //     fontSize: 12,
+                        //     fontWeight: FontWeight.bold,
+                        //   ),
+                        // ),
+                        // const SizedBox(height: 7),
+                        // TextField(
+                        //   controller: instructionController,
+                        //   maxLines: 3,
+                        //   decoration: InputDecoration(
+                        //     hintText: 'e.g. Fragile, call before delivery',
+                        //     filled: true,
+                        //     fillColor: Colors.white,
+                        //     border: OutlineInputBorder(
+                        //       borderRadius: BorderRadius.circular(15),
+                        //       borderSide: BorderSide.none,
+                        //     ),
+                        //   ),
+                        // ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: _confirmButton(),
@@ -612,82 +615,85 @@ class _ConfirmOrderState extends State<ConfirmOrderExport> {
   }
 
   Widget _confirmButton() {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // _commissionCard(),
-            // const SizedBox(height: 10),
-            // _documentNotice(),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                // Expanded(
-                //   child: SizedBox(
-                //     height: 80,
-                //     child: OutlinedButton.icon(
-                //       onPressed: () {
-                //         ScaffoldMessenger.of(context).showSnackBar(
-                //           const SnackBar(
-                //             content: Text('Document checklist is ready.'),
-                //           ),
-                //         );
-                //       },
-                //       icon: const Text('📄', style: TextStyle(fontSize: 20)),
-                //       label: const Text(
-                //         'Check Docs',
-                //         style: TextStyle(
-                //           color: AppColors.primaryMain,
-                //           fontSize: 17,
-                //           fontWeight: FontWeight.w800,
-                //         ),
-                //       ),
-                //       style: OutlinedButton.styleFrom(
-                //         backgroundColor: const Color(0xFFE8F5EF),
-                //         side: BorderSide.none,
-                //         shape: RoundedRectangleBorder(
-                //           borderRadius: BorderRadius.circular(15),
-                //         ),
-                //       ),
-                //     ),
-                //   ),
-                // ),
-                // const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 60,
-                    child: ElevatedButton(
-                      onPressed: _isCheckingWallet ? null : _proceedToPayment,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFFC400),
-                        foregroundColor: Colors.black,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
+    return Container(
+      color:  const Color(0xFFF2F2F7),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // _commissionCard(),
+              // const SizedBox(height: 10),
+              // _documentNotice(),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  // Expanded(
+                  //   child: SizedBox(
+                  //     height: 80,
+                  //     child: OutlinedButton.icon(
+                  //       onPressed: () {
+                  //         ScaffoldMessenger.of(context).showSnackBar(
+                  //           const SnackBar(
+                  //             content: Text('Document checklist is ready.'),
+                  //           ),
+                  //         );
+                  //       },
+                  //       icon: const Text('📄', style: TextStyle(fontSize: 20)),
+                  //       label: const Text(
+                  //         'Check Docs',
+                  //         style: TextStyle(
+                  //           color: AppColors.primaryMain,
+                  //           fontSize: 17,
+                  //           fontWeight: FontWeight.w800,
+                  //         ),
+                  //       ),
+                  //       style: OutlinedButton.styleFrom(
+                  //         backgroundColor: const Color(0xFFE8F5EF),
+                  //         side: BorderSide.none,
+                  //         shape: RoundedRectangleBorder(
+                  //           borderRadius: BorderRadius.circular(15),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 60,
+                      child: ElevatedButton(
+                        onPressed: _isCheckingWallet ? null : _proceedToPayment,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFC400),
+                          foregroundColor: Colors.black,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
                         ),
-                      ),
-                      child: _isCheckingWallet
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text(
-                              'Confirm Booking',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
+                        child: _isCheckingWallet
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text(
+                                'Confirm Booking',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                            ),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

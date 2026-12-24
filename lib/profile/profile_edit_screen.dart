@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/home_service.dart';
 import 'package:yogayog/homescreen/home_provider.dart';
+import 'package:yogayog/loginscreen/provider/auth_provider.dart';
+import 'package:yogayog/loginscreen/provider/login_save_provider.dart';
+import 'package:yogayog/otpscreen/provider/otp_provider.dart';
+import 'package:yogayog/profile/provider/profile_provider.dart';
 
 class ProfileEditScreen extends StatefulWidget {
   const ProfileEditScreen({super.key});
@@ -16,6 +21,10 @@ class ProfileEditScreen extends StatefulWidget {
 }
 
 class _ProfileEditScreenState extends State<ProfileEditScreen> {
+  static const _emailVerifiedKey = 'profile_email_verified';
+  static const _verifiedEmailKey = 'profile_verified_email';
+  static const _mobileVerifiedKey = 'profile_mobile_verified';
+  static const _verifiedMobileKey = 'profile_verified_mobile';
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -25,9 +34,13 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   final _cityController = TextEditingController();
   final _pinController = TextEditingController();
   final _stateController = TextEditingController();
+  final _emailOtpController = TextEditingController();
+  final _mobileOtpController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
   XFile? _profileImage;
   bool _filled = false;
+  bool _emailVerified = false;
+  bool _mobileVerified = false;
   int _currentStep = 0;
 
   @override
@@ -35,6 +48,26 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<HomeProvider>().loadProfile();
+      _loadStoredVerification();
+    });
+  }
+
+  Future<void> _loadStoredVerification() async {
+    final preferences = await SharedPreferences.getInstance();
+    final verifiedEmail = preferences.getString(_verifiedEmailKey) ?? '';
+    final savedEmail = preferences.getString(HomeService.profileEmailKey) ?? '';
+    final verifiedMobile = preferences.getString(_verifiedMobileKey) ?? '';
+    final savedMobile = preferences.getString(HomeService.profileMobileKey) ?? '';
+    if (!mounted) return;
+    setState(() {
+      _emailVerified =
+          preferences.getBool(_emailVerifiedKey) == true &&
+          verifiedEmail.isNotEmpty &&
+          verifiedEmail == savedEmail;
+      _mobileVerified =
+          preferences.getBool(_mobileVerifiedKey) == true &&
+          verifiedMobile.isNotEmpty &&
+          verifiedMobile == savedMobile;
     });
   }
 
@@ -49,6 +82,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       _cityController,
       _pinController,
       _stateController,
+      _emailOtpController,
+      _mobileOtpController,
     ]) {
       controller.dispose();
     }
@@ -152,15 +187,17 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               'EMAIL',
               _emailController,
               'Email address',
-              onVerify: () => _showVerifyMessage('Email'),
+              onVerify: _verifyProfileEmail,
               keyboardType: TextInputType.emailAddress,
+              verified: _emailVerified,
             ),
             _fieldWithVerify(
               'MOBILE NUMBER',
               _mobileController,
               'Mobile number',
-              onVerify: () => _showVerifyMessage('Mobile number'),
               keyboardType: TextInputType.phone,
+              onVerify: _verifyProfileMobile,
+              verified: _mobileVerified,
             ),
           ],
         ),
@@ -229,6 +266,15 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               onPressed: () {
                 if (isLastStep) {
                   _saveProfile();
+                } else if (_currentStep == 0 &&
+                    (!_emailVerified || !_mobileVerified)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Please verify both email and mobile number first',
+                      ),
+                    ),
+                  );
                 } else {
                   setState(() => _currentStep++);
                 }
@@ -495,6 +541,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     String hint, {
     required VoidCallback onVerify,
     TextInputType? keyboardType,
+    bool verified = false,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,24 +561,315 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           child: SizedBox(
             height: 45,
             child: ElevatedButton(
-              onPressed: onVerify,
+              onPressed: verified ? null : onVerify,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryButton,
-                foregroundColor: AppColors.primaryMain,
+                backgroundColor: verified
+                    ? Colors.green
+                    : AppColors.primaryButton,
+                foregroundColor: verified
+                    ? Colors.white
+                    : AppColors.primaryMain,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 11),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'VERIFY',
+              child: Text(
+                verified ? 'VERIFIED' : 'VERIFY',
                 style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _verifyProfileEmail() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid email address first')),
+      );
+      return;
+    }
+
+    final provider = context.read<LoginSaveProvider>();
+    final sent = await provider.sendEmailOtp(
+      email: email,
+      name: _nameController.text.trim(),
+    );
+    if (!mounted) return;
+
+    if (!sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage ?? 'Unable to send email OTP'),
+        ),
+      );
+      return;
+    }
+
+    _emailOtpController.clear();
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+          contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+          title: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryMain.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.mark_email_read_outlined,
+                  color: AppColors.primaryMain,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Verify Email',
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          content: TextField(
+            controller: _emailOtpController,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Email OTP',
+              hintText: 'Enter the OTP sent to your email',
+              counterText: '',
+              prefixIcon: Icon(Icons.lock_outline),
+              filled: true,
+              fillColor: Color(0xFFF5F6FA),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed:
+                  dialogContext.watch<LoginSaveProvider>().isVerifyingEmailOtp
+                  ? null
+                  : () async {
+                      final otp = _emailOtpController.text.trim();
+                      if (otp.length < 4) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Enter a valid OTP')),
+                        );
+                        return;
+                      }
+
+                      final verified = await provider.verifyEmailOtp(
+                        email: email,
+                        otp: otp,
+                      );
+                      if (!mounted) return;
+
+                      if (verified) {
+                        setState(() => _emailVerified = true);
+                        final preferences =
+                            await SharedPreferences.getInstance();
+                        await preferences.setBool(_emailVerifiedKey, true);
+                        await preferences.setString(_verifiedEmailKey, email);
+                        Navigator.pop(dialogContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Email verified successfully'),
+                          ),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              provider.errorMessage ?? 'Invalid email OTP',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryMain,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: dialogContext.watch<LoginSaveProvider>().isVerifyingEmailOtp
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Verify'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _verifyProfileMobile() async {
+    final mobile = _mobileController.text.trim();
+    if (!RegExp(r'^\d{10}$').hasMatch(mobile)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid 10-digit mobile number')),
+      );
+      return;
+    }
+
+    final authProvider = context.read<AuthProvider>();
+    final sent = await authProvider.sendOtp(mobile);
+    if (!mounted) return;
+
+    if (!sent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Unable to send OTP'),
+        ),
+      );
+      return;
+    }
+
+    _mobileOtpController.clear();
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+          contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+          title: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryMain.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.phone_android_outlined,
+                  color: AppColors.primaryMain,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Verify Mobile Number',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+          content: TextField(
+            controller: _mobileOtpController,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Mobile OTP',
+              hintText: 'Enter the OTP sent to your mobile',
+              counterText: '',
+              prefixIcon: Icon(Icons.lock_outline),
+              filled: true,
+              fillColor: Color(0xFFF5F6FA),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: dialogContext.watch<OtpProvider>().isLoading
+                  ? null
+                  : () async {
+                      final otp = _mobileOtpController.text.trim();
+                      if (otp.length < 4) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Enter a valid OTP')),
+                        );
+                        return;
+                      }
+
+                      final verified = await context.read<OtpProvider>().verifyOtp(
+                        mobile: mobile,
+                        otp: otp,
+                      );
+                      if (!mounted) return;
+
+                      if (verified) {
+                        setState(() => _mobileVerified = true);
+                        final preferences =
+                            await SharedPreferences.getInstance();
+                        await preferences.setBool(_mobileVerifiedKey, true);
+                        await preferences.setString(_verifiedMobileKey, mobile);
+                        Navigator.pop(dialogContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Mobile verified successfully'),
+                          ),
+                        );
+                      } else {
+                        final otpProvider = context.read<OtpProvider>();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              otpProvider.errorMessage ?? 'Invalid mobile OTP',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryMain,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: dialogContext.watch<OtpProvider>().isLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Verify'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -550,10 +888,33 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     setState(() => _profileImage = image);
   }
 
-  void _saveProfile() {
+  Future<void> _saveProfile() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final provider = context.read<ProfileProvider>();
+    final updated = await provider.updateProfile(
+      name: _nameController.text.trim(),
+      address: _addressController.text.trim(),
+      pincode: _pinController.text.trim(),
+      city: _cityController.text.trim(),
+      state: _stateController.text.trim(),
+      file: _profileImage,
+    );
+    if (!mounted) return;
+
+    if (!updated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage ?? 'Unable to update profile'),
+        ),
+      );
+      return;
+    }
+
+    _filled = false;
+    await context.read<HomeProvider>().loadProfile();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile changes are ready to save.')),
+      const SnackBar(content: Text('Profile updated successfully')),
     );
   }
 }

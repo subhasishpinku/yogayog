@@ -77,7 +77,7 @@ class _ToolInformationState extends State<ToolInformation> {
       details: 'Check whether a PIN code is serviceable before booking.',
     ),
     _ToolItem(
-      title: 'My claims',
+      title: 'My Tickets',
       subtitle: 'Track every support request',
       icon: Icons.receipt_long,
       iconBackground: Color(0xFFE4F3ED),
@@ -214,7 +214,7 @@ class _ToolInformationState extends State<ToolInformation> {
                       );
                       return;
                     }
-                    if (item.title == 'My claims') {
+                    if (item.title == 'My Tickets') {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const Refunds()),
                       );

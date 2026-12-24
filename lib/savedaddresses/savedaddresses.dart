@@ -41,56 +41,59 @@ class _SavedaddressesState extends State<Savedaddresses> {
         statusBarBrightness: Brightness.dark,
       ), 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                  children: [
-                    _tabs(),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 60,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          // _message('Add Drop Address');
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AddDropAddress(
-                                serviceId: _serviceIdForTab(selectedTab),
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                    children: [
+                      _tabs(),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 60,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            // _message('Add Drop Address');
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AddDropAddress(
+                                  serviceId: _serviceIdForTab(selectedTab),
+                                ),
                               ),
+                            ).then((_) {
+                              if (mounted) {
+                                context.read<SavedAddressesProvider>().refresh(
+                                  _serviceIdForTab(selectedTab),
+                                );
+                              }
+                            });
+                          },
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Drop Address'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryButton,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
                             ),
-                          ).then((_) {
-                            if (mounted) {
-                              context.read<SavedAddressesProvider>().refresh(
-                                _serviceIdForTab(selectedTab),
-                              );
-                            }
-                          });
-                        },
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add Drop Address'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryButton,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
+                            textStyle: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          textStyle: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    _addressContent(provider, addresses),
-                  ],
+                      const SizedBox(height: 14),
+                      _addressContent(provider, addresses),
+                    ],
+                  ),
                 ),
-              ),
-              // _bottomNavigation(),
-            ],
+                // _bottomNavigation(),
+              ],
+            ),
           ),
         ),
       ),
