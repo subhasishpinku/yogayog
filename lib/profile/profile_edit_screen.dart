@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/core/services/home_service.dart';
+import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:yogayog/homescreen/home_provider.dart';
 import 'package:yogayog/loginscreen/provider/auth_provider.dart';
 import 'package:yogayog/loginscreen/provider/login_save_provider.dart';
@@ -915,6 +916,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Profile updated successfully')),
+    );
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const Dashboard()),
+      (route) => false,
     );
   }
 }

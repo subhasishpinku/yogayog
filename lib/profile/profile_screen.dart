@@ -147,6 +147,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final mobile = profile?.mobile.trim().isNotEmpty == true
         ? profile!.mobile
         : 'Phone number unavailable';
+    final profilePic = profile?.profilePic?.trim();
+    final profileImageUrl = profilePic != null && profilePic.isNotEmpty
+        ? (profilePic.startsWith('http')
+              ? profilePic
+              : 'https://courier.yogayog.net/$profilePic')
+        : null;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -170,15 +176,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFFFC400),
               borderRadius: BorderRadius.circular(17),
+              image: profileImageUrl == null
+                  ? null
+                  : DecorationImage(
+                      image: NetworkImage(profileImageUrl),
+                      fit: BoxFit.cover,
+                    ),
             ),
-            child: Text(
-              profile?.initials ?? 'U',
-              style: const TextStyle(
-                color: Color(0xFF172786),
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: profileImageUrl == null
+                ? Text(
+                    profile?.initials ?? 'U',
+                    style: const TextStyle(
+                      color: Color(0xFF172786),
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  )
+                : null,
           ),
           const SizedBox(width: 14),
           Expanded(

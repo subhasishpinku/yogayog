@@ -218,6 +218,12 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildHeader() {
     final profile = context.watch<HomeProvider>().profile;
+    final profilePic = profile?.profilePic?.trim();
+    final profileImageUrl = profilePic != null && profilePic.isNotEmpty
+        ? (profilePic.startsWith('http')
+              ? profilePic
+              : 'https://courier.yogayog.net/$profilePic')
+        : null;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
@@ -313,6 +319,15 @@ class _HomeScreenState extends State<HomeScreen>
                                             if (profile?.state?.isNotEmpty == true)
                                               profile!.state!,
                                           ].join(' - ');
+                                          final profilePic = profile?.profilePic
+                                              ?.trim();
+                                          final profileImageUrl =
+                                              profilePic != null &&
+                                                  profilePic.isNotEmpty
+                                              ? (profilePic.startsWith('http')
+                                                    ? profilePic
+                                                    : 'https://courier.yogayog.net/$profilePic')
+                                              : null;
 
                                           Widget infoRow(
                                             IconData icon,
@@ -415,13 +430,22 @@ class _HomeScreenState extends State<HomeScreen>
                                                 CircleAvatar(
                                                   radius: 22,
                                                   backgroundColor: yellow,
-                                                  child: Text(
-                                                    profile?.initials ?? 'U',
-                                                    style: const TextStyle(
-                                                      color: blue,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
+                                                  backgroundImage:
+                                                      profileImageUrl == null
+                                                      ? null
+                                                      : NetworkImage(
+                                                          profileImageUrl,
+                                                        ),
+                                                  child: profileImageUrl == null
+                                                      ? Text(
+                                                          profile?.initials ?? 'U',
+                                                          style: const TextStyle(
+                                                            color: blue,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        )
+                                                      : null,
                                                 ),
                                                 const SizedBox(width: 12),
                                                 const Expanded(
@@ -548,13 +572,18 @@ class _HomeScreenState extends State<HomeScreen>
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: yellow,
-                              child: Text(
-                                profile?.initials ?? 'U',
-                                style: const TextStyle(
-                                  color: blue,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              backgroundImage: profileImageUrl == null
+                                  ? null
+                                  : NetworkImage(profileImageUrl),
+                              child: profileImageUrl == null
+                                  ? Text(
+                                      profile?.initials ?? 'U',
+                                      style: const TextStyle(
+                                        color: blue,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    )
+                                  : null,
                             ),
                             const SizedBox(height: 3),
                             Text(
