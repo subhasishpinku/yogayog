@@ -231,13 +231,13 @@ class _SavedaddressesState extends State<Savedaddresses> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primaryButton,
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+        // boxShadow: const [
+        //   BoxShadow(
+        //     color: AppColors.primaryButton,
+        //     blurRadius: 8,
+        //     offset: Offset(0, 3),
+        //   ),
+        // ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

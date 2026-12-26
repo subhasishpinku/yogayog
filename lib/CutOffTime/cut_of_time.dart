@@ -40,7 +40,7 @@ class _CutOfTimeState extends State<CutOfTime> {
             const _CutOffHeader(),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(11, 8, 11, 20),
+                padding: const EdgeInsets.fromLTRB(11, 8, 11, 60),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -78,7 +78,7 @@ class _CutOfTimeState extends State<CutOfTime> {
                           ),
                         ),
                       ),
-                    const SizedBox(height: 13),
+                    const SizedBox(height: 4),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
