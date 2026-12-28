@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/history_service.dart';
 import 'package:yogayog/core/services/home_service.dart';
 import 'package:yogayog/disputes/claims.dart';
 import 'package:yogayog/disputes/provider/disputes_provider.dart';
@@ -49,6 +50,74 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
   TrackOrderData? _trackedOrder;
   int _selectedIssue = 0;
 
+  final _historyService = HistoryService();
+  List<Booking> _orders = const [];
+  Booking? _selectedBooking;
+  bool _isLoadingOrders = false;
+  bool _showOrderList = false;
+  String? _ordersError;
+
+  /// Numeric order id expected by the claim API.
+  String get _claimOrderId {
+    final booking = _selectedBooking;
+    if (booking == null) {
+      return widget.orderId.isEmpty ? widget.orderNo : widget.orderId;
+    }
+    if (int.tryParse(booking.orderId) == null && booking.id != 0) {
+      return booking.id.toString();
+    }
+    return booking.orderId;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    if (_isLoadingOrders) return;
+    setState(() {
+      _isLoadingOrders = true;
+      _ordersError = null;
+    });
+    try {
+      final history = await _historyService.getBookings();
+      if (!mounted) return;
+      setState(() {
+        _orders = history.allOrders
+            .where((booking) => booking.orderNo.trim().isNotEmpty)
+            .toList();
+        _selectedBooking ??= _findBooking(_orderNoController.text);
+      });
+    } on HistoryException catch (error) {
+      if (mounted) setState(() => _ordersError = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _ordersError = 'Unable to load orders.');
+    } finally {
+      if (mounted) setState(() => _isLoadingOrders = false);
+    }
+  }
+
+  Booking? _findBooking(String value) {
+    final orderNo = value.trim().toLowerCase();
+    if (orderNo.isEmpty) return null;
+    for (final booking in _orders) {
+      if (booking.orderNo.trim().toLowerCase() == orderNo) return booking;
+    }
+    return null;
+  }
+
+  void _selectOrder(Booking booking) {
+    FocusScope.of(context).unfocus();
+    _orderNoController.text = booking.orderNo;
+    setState(() {
+      _trackedOrder = null;
+      _showOrderList = false;
+    });
+    _onOrderNoChanged(booking.orderNo);
+  }
+
   @override
   void dispose() {
     _detailsController.dispose();
@@ -59,6 +128,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
   }
 
   void _onOrderNoChanged(String value) {
+    setState(() => _selectedBooking = _findBooking(value));
     _trackingDebounce?.cancel();
     _trackingDebounce = Timer(const Duration(milliseconds: 500), () async {
       final trackingNumber = value.trim();
@@ -76,14 +146,18 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
   @override
   Widget build(BuildContext context) {
     final isDelivered =
-        (_trackedOrder?.status ?? widget.status).trim().toLowerCase() ==
+        (_trackedOrder?.status ?? _selectedBooking?.status ?? widget.status)
+            .trim()
+            .toLowerCase() ==
         'delivered';
     const issueNames = ['Package issue', 'Delivery issue', 'Payment & refund'];
     const issueCodes = ['item_mismatch', 'not_received_shipment', 'damaged'];
     final selectedIssue = issueNames[_selectedIssue];
     final selectedIssueCode = issueCodes[_selectedIssue];
     final hasSelectedOrder =
-        _trackedOrder != null || widget.orderNo.trim().isNotEmpty;
+        _trackedOrder != null ||
+        _selectedBooking != null ||
+        widget.orderNo.trim().isNotEmpty;
     const black = AppColors.primaryMain;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -200,9 +274,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
               }
       
               if (selectedIssue == 'Payment & refund') {
-                final id = int.tryParse(
-                  widget.orderId.isEmpty ? widget.orderNo : widget.orderId,
-                );
+                final id = int.tryParse(_claimOrderId);
                 if (id == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Order ID is unavailable')),
@@ -236,13 +308,11 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => Claims(
-                    orderNo: widget.orderNo,
-                    orderId: widget.orderId.isEmpty
-                        ? widget.orderNo
-                        : widget.orderId,
+                    orderNo: _selectedBooking?.orderNo ?? widget.orderNo,
+                    orderId: _claimOrderId,
                     issue: selectedIssueCode,
                     description: _detailsController.text.trim(),
-                    amount: widget.amount,
+                    amount: _selectedBooking?.amount ?? widget.amount,
                   ),
                 ),
               );
@@ -306,6 +376,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
                     TextField(
                       controller: _orderNoController,
                       onChanged: _onOrderNoChanged,
+                      onTap: () => setState(() => _showOrderList = true),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                       decoration: const InputDecoration(
                         hintText: 'Enter order number',
@@ -319,14 +390,25 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
                 ),
               ),
               if (showDetails) _statusChip(),
+              IconButton(
+                onPressed: () =>
+                    setState(() => _showOrderList = !_showOrderList),
+                icon: Icon(
+                  _showOrderList
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  color: _blue,
+                ),
+              ),
             ],
           ),
+          if (_showOrderList) _orderList(),
           if (showDetails) ...[
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '${widget.pickupCity}  →  ${widget.dropCity}',
+                '${_selectedBooking?.pickupCity ?? widget.pickupCity}  →  ${_selectedBooking?.dropCity ?? widget.dropCity}',
                 style: TextStyle(
                   color: _blue,
                   fontSize: 12,
@@ -340,6 +422,78 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
     );
   }
 
+  Widget _orderList() {
+    if (_isLoadingOrders) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+    if (_ordersError != null) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              _ordersError!,
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          ),
+          TextButton(onPressed: _loadOrders, child: const Text('Retry')),
+        ],
+      );
+    }
+
+    // Only delivered orders can be claimed. Once an order is selected, show
+    // all of them again so it can be changed.
+    final query = _selectedBooking == null
+        ? _orderNoController.text.trim().toLowerCase()
+        : '';
+    final orders = _orders
+        .where(
+          (booking) =>
+              booking.status.trim().toLowerCase() == 'delivered' &&
+              booking.orderNo.toLowerCase().contains(query),
+        )
+        .toList();
+    if (orders.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: Text(
+          'No delivered orders found',
+          style: TextStyle(color: Colors.grey, fontSize: 12),
+        ),
+      );
+    }
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 240),
+      child: Material(
+        color: Colors.transparent,
+        child: ListView.builder(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(top: 8),
+          itemCount: orders.length,
+          itemBuilder: (context, index) {
+            final booking = orders[index];
+            return ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                booking.orderNo,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: Text('${booking.pickupCity}  →  ${booking.dropCity}'),
+              trailing: Text(
+                booking.status,
+                style: const TextStyle(fontSize: 11),
+              ),
+              onTap: () => _selectOrder(booking),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _statusChip() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -348,7 +502,7 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        _trackedOrder?.status ?? widget.status,
+        _trackedOrder?.status ?? _selectedBooking?.status ?? widget.status,
         style: TextStyle(
           color: Color(0xFF806500),
           fontSize: 10,

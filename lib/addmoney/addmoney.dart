@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/Payment/provider/payment_provider.dart';
 import 'package:yogayog/core/services/payment_service.dart';
-import 'package:yogayog/dashboard/dashboard_scren.dart';
 import 'package:provider/provider.dart';
 
 class Addmoney extends StatefulWidget {
@@ -254,13 +253,28 @@ class _AddmoneyState extends State<Addmoney> {
       return;
     }
 
-    _openBillDesk(payment, orderPayload: payload);
+    _openBillDesk(payment, amount: amount);
   }
 
   void _openBillDesk(
     BillDeskPaymentResponse payment, {
-    required Map<String, dynamic> orderPayload,
+    required double amount,
   }) {
+    final navigator = Navigator.of(context);
+    final addMoneyRoute = ModalRoute.of(context);
+    var handled = false;
+
+    // The SDK pops only one route, which can leave its blank web view open.
+    // Close everything above this screen, and handle the result only once.
+    bool returnToAddMoney() {
+      if (handled || !mounted) return false;
+      handled = true;
+      if (addMoneyRoute != null && addMoneyRoute.isActive) {
+        navigator.popUntil((route) => route == addMoneyRoute);
+      }
+      return true;
+    }
+
     final config = SdkConfig(
       sdkConfigJson: SdkConfiguration(
         {
@@ -274,9 +288,12 @@ class _AddmoneyState extends State<Addmoney> {
         null,
       ),
       responseHandler: _BillDeskResponseHandler(
-        onSuccess: () => _createOrderAfterPayment(orderPayload),
+        onSuccess: () async {
+          if (!returnToAddMoney()) return;
+          await _rechargeWalletAfterPayment(amount);
+        },
         onFailure: () {
-          if (!mounted) return;
+          if (!returnToAddMoney()) return;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('BillDesk payment was cancelled')),
           );
@@ -287,29 +304,19 @@ class _AddmoneyState extends State<Addmoney> {
     SdkWebView.openSdkWebView(config, context);
   }
 
-  Future<void> _createOrderAfterPayment(
-    Map<String, dynamic> orderPayload,
-  ) async {
+  Future<void> _rechargeWalletAfterPayment(double amount) async {
     if (!mounted) return;
-    final order = await context.read<PaymentProvider>().createOrder(
-      payload: orderPayload,
+    final recharged = await context.read<PaymentProvider>().rechargeWallet(
+      amount: amount,
     );
-    if (!mounted) return;
-    if (order == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            context.read<PaymentProvider>().errorMessage ??
-                'Payment succeeded, but order creation failed',
-          ),
+    if (!mounted || recharged) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.read<PaymentProvider>().errorMessage ??
+              'Payment completed, but wallet recharge failed',
         ),
-      );
-      return;
-    }
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const Dashboard()),
-      (route) => false,
+      ),
     );
   }
 }

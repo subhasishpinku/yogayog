@@ -34,6 +34,36 @@ class PackageBox {
   }
 }
 
+/// Disposes [controllers] only when the bottom sheet has left the widget tree.
+/// `showModalBottomSheet` completes before the closing animation ends, so
+/// disposing right after awaiting it breaks the text fields still on screen.
+class _SheetControllersDisposer extends StatefulWidget {
+  const _SheetControllersDisposer({
+    required this.controllers,
+    required this.child,
+  });
+
+  final List<TextEditingController> controllers;
+  final Widget child;
+
+  @override
+  State<_SheetControllersDisposer> createState() =>
+      _SheetControllersDisposerState();
+}
+
+class _SheetControllersDisposerState extends State<_SheetControllersDisposer> {
+  @override
+  void dispose() {
+    for (final controller in widget.controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class BikeLocalScreen extends StatefulWidget {
   const BikeLocalScreen({super.key});
 
@@ -1806,242 +1836,245 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (bottomSheetContext, setSheetState) => SafeArea(
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              12,
-              16,
-              16 + MediaQuery.viewInsetsOf(sheetContext).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(sheetContext).height * .9,
+      builder: (sheetContext) => _SheetControllersDisposer(
+        controllers: [dropCityController, dropStateController],
+        child: StatefulBuilder(
+          builder: (bottomSheetContext, setSheetState) => SafeArea(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                12,
+                16,
+                16 + MediaQuery.viewInsetsOf(sheetContext).bottom,
               ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 42,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD9DCE5),
-                          borderRadius: BorderRadius.circular(4),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(sheetContext).height * .9,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 42,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD9DCE5),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Drop details',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Drop details',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    InkWell(
-                      onTap: () async {
-                        final selected = await _openDropSearchDialog();
-                        if (bottomSheetContext.mounted) {
-                          if (selected != null) {
-                            _dropCity = selected.city.trim().isNotEmpty
-                                ? selected.city.trim()
-                                : _dropCity;
-                            _dropState = selected.state.trim().isNotEmpty
-                                ? selected.state.trim()
-                                : _dropState;
+                      const SizedBox(height: 14),
+                      InkWell(
+                        onTap: () async {
+                          final selected = await _openDropSearchDialog();
+                          if (bottomSheetContext.mounted) {
+                            if (selected != null) {
+                              _dropCity = selected.city.trim().isNotEmpty
+                                  ? selected.city.trim()
+                                  : _dropCity;
+                              _dropState = selected.state.trim().isNotEmpty
+                                  ? selected.state.trim()
+                                  : _dropState;
+                            }
+                            dropCityController.text = _dropCity;
+                            dropStateController.text = _dropState;
+                            setSheetState(() {});
                           }
-                          dropCityController.text = _dropCity;
-                          dropStateController.text = _dropState;
-                          setSheetState(() {});
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFE0E2E8)),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _dropAddress == 'Tap to add destination' ||
-                                        _dropAddress.isEmpty
-                                    ? 'Search drop location'
-                                    : _dropAddress,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color:
-                                      _dropAddress ==
-                                              'Tap to add destination' ||
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: const Color(0xFFE0E2E8)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _dropAddress == 'Tap to add destination' ||
                                           _dropAddress.isEmpty
-                                      ? const Color(0xFF667085)
-                                      : Colors.black,
+                                      ? 'Search drop location'
+                                      : _dropAddress,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color:
+                                        _dropAddress ==
+                                                'Tap to add destination' ||
+                                            _dropAddress.isEmpty
+                                        ? const Color(0xFF667085)
+                                        : Colors.black,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const Icon(Icons.search, color: blue),
-                          ],
+                              const Icon(Icons.search, color: blue),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _pinCodeField(
-                            label: 'Drop PIN',
-                            controller: pincodeController,
-                            hint: 'Drop PIN',
-                            onChanged: (value) {
-                              _dropPincode = value;
-                              _dropPincodeError = null;
-                              if (value.length < 6)
-                                _clearPincodeLocation(false);
-                              _updateAddressFromPincode(
-                                pickup: false,
-                                pincode: value,
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 20),
-                            child: _textField(
-                              controller: dropHouseNumberController,
-                              hintText: 'Drop House No',
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _pinCodeField(
+                              label: 'Drop PIN',
+                              controller: pincodeController,
+                              hint: 'Drop PIN',
+                              onChanged: (value) {
+                                _dropPincode = value;
+                                _dropPincodeError = null;
+                                if (value.length < 6)
+                                  _clearPincodeLocation(false);
+                                _updateAddressFromPincode(
+                                  pickup: false,
+                                  pincode: value,
+                                );
+                              },
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: dropCityController,
-                            onChanged: (value) => _dropCity = value.trim(),
-                            decoration: _inputDecoration('City'),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 20),
+                              child: _textField(
+                                controller: dropHouseNumberController,
+                                hintText: 'Drop House No',
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            controller: dropStateController,
-                            onChanged: (value) => _dropState = value.trim(),
-                            decoration: _inputDecoration('State'),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: dropCityController,
+                              onChanged: (value) => _dropCity = value.trim(),
+                              decoration: _inputDecoration('City'),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _contactField(dropNameController, 'Drop name'),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _contactField(
-                            dropPhoneController,
-                            'Drop phone',
-                            phone: true,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextField(
+                              controller: dropStateController,
+                              onChanged: (value) => _dropState = value.trim(),
+                              decoration: _inputDecoration('State'),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          // if (!_validateDropContact(
-                          //       openBottomSheetOnError: false,
-                          //     ) ||
-                          //     pincodeController.text.trim().length != 6) {
-                          //   if (pincodeController.text.trim().length != 6) {
-                          //     _showMessage('Please enter drop PIN first');
-                          //   }
-                          //   return;
-                          // }
-                          final addressDetails = await _cityStateFromAddress(
-                            _dropAddress,
-                          );
-                          final dropCity =
-                              (addressDetails['city']?.isNotEmpty == true
-                                      ? addressDetails['city']!
-                                      : _dropCity)
-                                  .trim();
-                          final dropState =
-                              (addressDetails['state']?.isNotEmpty == true
-                                      ? addressDetails['state']!
-                                      : _dropState)
-                                  .trim();
-                          final saved = await context
-                              .read<BikescreenProvider>()
-                              .saveDropLocation(
-                                payload: {
-                                  'name': dropNameController.text.trim(),
-                                  'mobile': dropPhoneController.text.trim(),
-                                  'service_id': 1,
-                                  'house_numb': dropHouseNumberController.text
-                                      .trim(),
-                                  'street': _dropAddress,
-                                  'city': dropCity,
-                                  'district': dropCity,
-                                  'state': dropState,
-                                  'pin': pincodeController.text.trim(),
-                                  'country': 'India',
-                                  'country_cde': 'IN',
-                                  'lat': _dropLatitude,
-                                  'lon': _dropLongitude,
-                                  'flag': 'drop',
-                                },
-                              );
-                          if (!mounted) return;
-                          Navigator.pop(sheetContext);
-                          _showMessage(
-                            saved
-                                ? 'Drop address saved successfully'
-                                : context
-                                          .read<BikescreenProvider>()
-                                          .errorMessage ??
-                                      'Unable to save drop address',
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _contactField(dropNameController, 'Drop name'),
                           ),
-                        ),
-                        child: const Text(
-                          'Confirm Drop & Continue →',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _contactField(
+                              dropPhoneController,
+                              'Drop phone',
+                              phone: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            // if (!_validateDropContact(
+                            //       openBottomSheetOnError: false,
+                            //     ) ||
+                            //     pincodeController.text.trim().length != 6) {
+                            //   if (pincodeController.text.trim().length != 6) {
+                            //     _showMessage('Please enter drop PIN first');
+                            //   }
+                            //   return;
+                            // }
+                            final addressDetails = await _cityStateFromAddress(
+                              _dropAddress,
+                            );
+                            final dropCity =
+                                (addressDetails['city']?.isNotEmpty == true
+                                        ? addressDetails['city']!
+                                        : _dropCity)
+                                    .trim();
+                            final dropState =
+                                (addressDetails['state']?.isNotEmpty == true
+                                        ? addressDetails['state']!
+                                        : _dropState)
+                                    .trim();
+                            final saved = await context
+                                .read<BikescreenProvider>()
+                                .saveDropLocation(
+                                  payload: {
+                                    'name': dropNameController.text.trim(),
+                                    'mobile': dropPhoneController.text.trim(),
+                                    'service_id': 1,
+                                    'house_numb': dropHouseNumberController.text
+                                        .trim(),
+                                    'street': _dropAddress,
+                                    'city': dropCity,
+                                    'district': dropCity,
+                                    'state': dropState,
+                                    'pin': pincodeController.text.trim(),
+                                    'country': 'India',
+                                    'country_cde': 'IN',
+                                    'lat': _dropLatitude,
+                                    'lon': _dropLongitude,
+                                    'flag': 'drop',
+                                  },
+                                );
+                            if (!mounted) return;
+                            Navigator.pop(sheetContext);
+                            _showMessage(
+                              saved
+                                  ? 'Drop address saved successfully'
+                                  : context
+                                            .read<BikescreenProvider>()
+                                            .errorMessage ??
+                                        'Unable to save drop address',
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Confirm Drop & Continue →',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -2049,8 +2082,6 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
         ),
       ),
     );
-    dropCityController.dispose();
-    dropStateController.dispose();
   }
 
   Widget _dialogField(

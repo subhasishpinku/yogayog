@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:yogayog/adddropadress/add_drop_address_service.dart';
 import 'package:yogayog/adddropadress/provider/add_drop_address_provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
 
@@ -26,6 +27,80 @@ class _AddDropAddressState extends State<AddDropAddress> {
   final _countryCode = TextEditingController(text: 'IN');
   final _lat = TextEditingController();
   final _lon = TextEditingController();
+
+  final _addressService = AddDropAddressService();
+  PincodeAddress? _pincodeAddress;
+  bool _isLoadingPincode = false;
+  bool _showAreas = false;
+  String? _pincodeMessage;
+  String _selectedArea = '';
+  final _suggestionsKey = GlobalKey();
+
+  Future<void> _onPincodeChanged(String value) async {
+    final pincode = value.trim();
+    setState(() {
+      _pincodeAddress = null;
+      _showAreas = false;
+      _pincodeMessage = null;
+      _isLoadingPincode = pincode.length == 6;
+      _lat.clear();
+      _lon.clear();
+    });
+    if (pincode.length != 6) return;
+
+    PincodeAddress? address;
+    String? message;
+    try {
+      address = await _addressService.getPincodeAddress(pincode);
+      if (address == null) message = 'No address found for this PIN code';
+    } catch (_) {
+      message = 'Unable to load address. Please enter it manually.';
+    }
+    // Ignore the result if the PIN code was changed in the meantime.
+    if (!mounted || _pin.text.trim() != pincode) return;
+    setState(() {
+      _isLoadingPincode = false;
+      _pincodeMessage = message;
+      _pincodeAddress = address;
+      _showAreas = address != null;
+    });
+    // Scroll the suggestions out from behind the keyboard.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final suggestionsContext = _suggestionsKey.currentContext;
+      if (suggestionsContext == null) return;
+      Scrollable.ensureVisible(
+        suggestionsContext,
+        duration: const Duration(milliseconds: 250),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  /// Fills the form from the tapped suggestion. [area] is empty when the PIN
+  /// code has no separate areas; the street is then left as it is.
+  void _selectSuggestion(PincodeAddress address, String area) {
+    FocusScope.of(context).unfocus();
+    var street = _street.text.trim();
+    // Replace the previously suggested area, keep what the user typed.
+    if (_selectedArea.isNotEmpty && street.endsWith(_selectedArea)) {
+      street = street
+          .substring(0, street.length - _selectedArea.length)
+          .replaceFirst(RegExp(r',\s*$'), '');
+    }
+    setState(() {
+      _street.text = [
+        street,
+        area,
+      ].where((value) => value.isNotEmpty).join(', ');
+      if (address.city.isNotEmpty) _city.text = address.city;
+      if (address.district.isNotEmpty) _district.text = address.district;
+      if (address.state.isNotEmpty) _state.text = address.state;
+      _lat.text = address.latitude?.toString() ?? '';
+      _lon.text = address.longitude?.toString() ?? '';
+      _selectedArea = area;
+      _showAreas = false;
+    });
+  }
 
   String get _addressType {
     switch (widget.serviceId) {
@@ -70,81 +145,86 @@ class _AddDropAddressState extends State<AddDropAddress> {
         statusBarBrightness: Brightness.dark,
       ), 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F4FA),
+        backgroundColor: black,
         body: SafeArea(
-          child: Column(
-            children: [
-              _header(),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _field('FULL NAME', 'John Doe', _name),
-                        _field(
-                          'MOBILE NUMBER',
-                          '9876543210',
-                          _mobile,
-                          type: TextInputType.phone,
-                        ),
-                        _field('HOUSE NUMBER', '12A', _house),
-                        _field('STREET', 'Main Road', _street),
-                        Row(
-                          children: [
-                            Expanded(child: _field('CITY', 'Delhi', _city)),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _field(
-                                'PIN CODE',
-                                '110001',
-                                _pin,
-                                type: TextInputType.number,
+          child: Container(
+            color: const Color(0xFFF4F4FA),
+            child: Column(
+              children: [
+                _header(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _field('FULL NAME', 'John Doe', _name),
+                          _field(
+                            'MOBILE NUMBER',
+                            '9876543210',
+                            _mobile,
+                            type: TextInputType.phone,
+                          ),
+                          _field('HOUSE NUMBER', '12A', _house),
+                          _field('STREET', 'Main Road', _street),
+                          Row(
+                            children: [
+                              Expanded(child: _field('CITY', 'Delhi', _city)),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _field(
+                                  'PIN CODE',
+                                  '110001',
+                                  _pin,
+                                  type: TextInputType.number,
+                                  onChanged: _onPincodeChanged,
+                                ),
                               ),
+                            ],
+                          ),
+                          _pincodeSuggestions(),
+                          _field('DISTRICT', 'Central Delhi', _district),
+                          _field('STATE', 'Delhi', _state),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 57,
+                            child: ElevatedButton(
+                              onPressed: provider.isLoading ? null : _saveAddress,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryButton,
+                                foregroundColor: AppColors.primaryBlue,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                              ),
+                              child: provider.isLoading
+                                  ? const CircularProgressIndicator()
+                                  : const Text(
+                                      'Save Address',
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          if (provider.errorMessage != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              provider.errorMessage!,
+                              style: const TextStyle(color: Colors.red),
                             ),
                           ],
-                        ),
-                        _field('DISTRICT', 'Central Delhi', _district),
-                        _field('STATE', 'Delhi', _state),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 57,
-                          child: ElevatedButton(
-                            onPressed: provider.isLoading ? null : _saveAddress,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
-                              foregroundColor: AppColors.primaryBlue,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                            ),
-                            child: provider.isLoading
-                                ? const CircularProgressIndicator()
-                                : const Text(
-                                    'Save Address',
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        if (provider.errorMessage != null) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            provider.errorMessage!,
-                            style: const TextStyle(color: Colors.red),
-                          ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -185,16 +265,70 @@ class _AddDropAddressState extends State<AddDropAddress> {
     ),
   );
 
+  Widget _pincodeSuggestions() {
+    if (_isLoadingPincode) {
+      return const Padding(
+        padding: EdgeInsets.only(bottom: 14),
+        child: LinearProgressIndicator(),
+      );
+    }
+    if (_pincodeMessage != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Text(
+          _pincodeMessage!,
+          style: const TextStyle(color: Colors.red, fontSize: 12),
+        ),
+      );
+    }
+    final address = _pincodeAddress;
+    if (address == null || !_showAreas) return const SizedBox.shrink();
+    final areas = address.areas.isEmpty ? const [''] : address.areas;
+    return Container(
+      key: _suggestionsKey,
+      margin: const EdgeInsets.only(bottom: 14),
+      constraints: const BoxConstraints(maxHeight: 220),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Color(0xFFD8D8E0)),
+        ),
+        child: ListView.builder(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: areas.length,
+          itemBuilder: (context, index) {
+            final area = areas[index];
+            return ListTile(
+              dense: true,
+              leading: const Icon(Icons.location_on_outlined),
+              title: Text(area.isEmpty ? address.city : area),
+              subtitle: Text(
+                '${address.city}, ${address.district}, '
+                '${address.state} - ${address.pincode}',
+              ),
+              onTap: () => _selectSuggestion(address, area),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _field(
     String label,
     String hint,
     TextEditingController controller, {
     TextInputType? type,
+    ValueChanged<String>? onChanged,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: TextFormField(
       controller: controller,
       keyboardType: type,
+      onChanged: onChanged,
       validator: (value) =>
           value == null || value.trim().isEmpty ? 'Required' : null,
       decoration: InputDecoration(

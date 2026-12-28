@@ -31,6 +31,26 @@ class PaymentProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> rechargeWallet({required double amount}) async {
+    if (_isLoading) return false;
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _service.rechargeWallet(amount: amount);
+      return true;
+    } on PaymentException catch (error) {
+      _errorMessage = error.message;
+      return false;
+    } catch (_) {
+      _errorMessage = 'Something went wrong while recharging wallet.';
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<PaymentOrderResponse?> createOrder({
     required Map<String, dynamic> payload,
   }) async {

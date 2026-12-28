@@ -32,6 +32,36 @@ class PaymentService {
     }
   }
 
+  Future<void> rechargeWallet({required double amount}) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.rechargeWallet,
+        queryParameters: {
+          'amount': amount == amount.truncateToDouble()
+              ? amount.toInt()
+              : amount,
+        },
+      );
+      final data = response.data;
+      if (response.statusCode == null ||
+          response.statusCode! >= 400 ||
+          (data is Map && data['success'] == false)) {
+        throw PaymentException(
+          data is Map
+              ? data['message']?.toString() ?? 'Unable to recharge wallet'
+              : 'Unable to recharge wallet',
+        );
+      }
+    } on DioException catch (error) {
+      final data = error.response?.data;
+      throw PaymentException(
+        data is Map && data['message'] != null
+            ? data['message'].toString()
+            : error.message ?? 'Network error while recharging wallet',
+      );
+    }
+  }
+
   Future<PaymentOrderResponse> createOrder({
     required Map<String, dynamic> payload,
   }) async {

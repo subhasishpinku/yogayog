@@ -335,113 +335,117 @@ class _LocationDetailsSheetState extends State<_LocationDetailsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Material(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 34,
-                  height: 4,
-                  color: const Color(0xFFD9DDE5),
+    // Keeps the sheet above the keyboard (KeyboardAvoidingView equivalent).
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Material(
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 34,
+                    height: 4,
+                    color: const Color(0xFFD9DDE5),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                widget.title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(height: 14),
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _field(
-                _addressController,
-                'Full address',
-                onChanged: _searchAddress,
-                readOnly: true,
-                onTap: _openAddressSearch,
-              ),
-              if (_suggestions.isNotEmpty)
-                ..._suggestions
-                    .take(4)
-                    .map(
-                      (suggestion) => ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.location_on_outlined),
-                        title: Text(suggestion.description),
-                        onTap: () => _selectAddress(suggestion),
+                const SizedBox(height: 12),
+                _field(
+                  _addressController,
+                  'Full address',
+                  onChanged: _searchAddress,
+                  readOnly: true,
+                  onTap: _openAddressSearch,
+                ),
+                if (_suggestions.isNotEmpty)
+                  ..._suggestions
+                      .take(4)
+                      .map(
+                        (suggestion) => ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.location_on_outlined),
+                          title: Text(suggestion.description),
+                          onTap: () => _selectAddress(suggestion),
+                        ),
+                      ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _field(
+                        _pincodeController,
+                        'Pickup PIN',
+                        keyboardType: TextInputType.number,
+                        onChanged: _lookupPincode,
                       ),
                     ),
-              const SizedBox(height: 9),
-              Row(
-                children: [
-                  Expanded(
-                    child: _field(
-                      _pincodeController,
-                      'Pickup PIN',
-                      keyboardType: TextInputType.number,
-                      onChanged: _lookupPincode,
+                    const SizedBox(width: 8),
+                    Expanded(child: _field(_houseController, 'House no.')),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _field(_cityController, 'City')),
+                    const SizedBox(width: 8),
+                    Expanded(child: _field(_stateController, 'State')),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _field(_nameController, 'Name')),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _field(
+                        _mobileController,
+                        'Phone number',
+                        keyboardType: TextInputType.phone,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: _field(_houseController, 'House no.')),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _field(_cityController, 'City')),
-                  const SizedBox(width: 8),
-                  Expanded(child: _field(_stateController, 'State')),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _field(_nameController, 'Name')),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _field(
-                      _mobileController,
-                      'Phone number',
-                      keyboardType: TextInputType.phone,
-                    ),
+                  ],
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
                   ),
                 ],
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 7),
-                Text(
-                  _error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 43,
+                  child: ElevatedButton(
+                    onPressed: _confirm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                    ),
+                    child: Text(
+                      '${widget.title} & Continue →',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ),
               ],
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 43,
-                child: ElevatedButton(
-                  onPressed: _confirm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                  ),
-                  child: Text(
-                    '${widget.title} & Continue →',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

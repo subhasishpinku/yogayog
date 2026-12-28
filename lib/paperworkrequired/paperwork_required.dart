@@ -73,6 +73,29 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
     super.dispose();
   }
 
+  Future<ImageSource?> _chooseImageSource(BuildContext context) {
+    return showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Camera'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Gallery'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _showPanUploadDialog() async {
     var isSubmitting = false;
     await showDialog<void>(
@@ -100,6 +123,24 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final source = await _chooseImageSource(dialogContext);
+                    if (source == null) return;
+                    final image = await ImagePicker().pickImage(
+                      source: source,
+                      imageQuality: 85,
+                    );
+                    if (image != null) {
+                      setDialogState(() => _panImage = image);
+                    }
+                  },
+                  icon: const Icon(Icons.upload_file),
+                  label: Text(
+                    _panImage == null ? 'Take PAN Photo' : 'Retake PAN Photo',
+                  ),
+                ),
+                const SizedBox(height: 10),
                 if (_panImage != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
@@ -120,22 +161,6 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                     ),
                     child: const Text('No PAN image selected'),
                   ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final image = await ImagePicker().pickImage(
-                      source: ImageSource.camera,
-                      imageQuality: 85,
-                    );
-                    if (image != null) {
-                      setDialogState(() => _panImage = image);
-                    }
-                  },
-                  icon: const Icon(Icons.upload_file),
-                  label: Text(
-                    _panImage == null ? 'Take PAN Photo' : 'Retake PAN Photo',
-                  ),
-                ),
               ],
             ),
           ),
@@ -202,8 +227,10 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
   }
 
   Future<void> _uploadOptionalDocument(_Document document) async {
+    final source = await _chooseImageSource(context);
+    if (source == null) return;
     final image = await ImagePicker().pickImage(
-      source: ImageSource.camera,
+      source: source,
       imageQuality: 85,
     );
     if (image == null || !mounted) return;
@@ -240,15 +267,12 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (image != null)
-                  Image.file(File(image!.path), height: 130, fit: BoxFit.cover)
-                else
-                  Text('No ${document.title} image selected'),
-                const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () async {
+                    final source = await _chooseImageSource(dialogContext);
+                    if (source == null) return;
                     final selected = await ImagePicker().pickImage(
-                      source: ImageSource.camera,
+                      source: source,
                       imageQuality: 85,
                     );
                     if (selected != null) {
@@ -262,6 +286,11 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                         : 'Retake Photo',
                   ),
                 ),
+                const SizedBox(height: 10),
+                if (image != null)
+                  Image.file(File(image!.path), height: 130, fit: BoxFit.cover)
+                else
+                  Text('No ${document.title} image selected'),
               ],
             ),
           ),
@@ -323,19 +352,12 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                 ),
               ),
               const SizedBox(height: 10),
-              if (aadharImage != null)
-                Image.file(
-                  File(aadharImage!.path),
-                  height: 130,
-                  fit: BoxFit.cover,
-                )
-              else
-                const Text('No Aadhaar image selected'),
-              const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () async {
+                  final source = await _chooseImageSource(dialogContext);
+                  if (source == null) return;
                   final image = await ImagePicker().pickImage(
-                    source: ImageSource.camera,
+                    source: source,
                     imageQuality: 85,
                   );
                   if (image != null) setDialogState(() => aadharImage = image);
@@ -347,6 +369,15 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                       : 'Retake Aadhaar Photo',
                 ),
               ),
+              const SizedBox(height: 10),
+              if (aadharImage != null)
+                Image.file(
+                  File(aadharImage!.path),
+                  height: 130,
+                  fit: BoxFit.cover,
+                )
+              else
+                const Text('No Aadhaar image selected'),
             ],
           ),
           actions: [
@@ -435,19 +466,12 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                 ),
               ),
               const SizedBox(height: 10),
-              if (voterImage != null)
-                Image.file(
-                  File(voterImage!.path),
-                  height: 130,
-                  fit: BoxFit.cover,
-                )
-              else
-                const Text('No Voter ID image selected'),
-              const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () async {
+                  final source = await _chooseImageSource(dialogContext);
+                  if (source == null) return;
                   final image = await ImagePicker().pickImage(
-                    source: ImageSource.camera,
+                    source: source,
                     imageQuality: 85,
                   );
                   if (image != null) setDialogState(() => voterImage = image);
@@ -457,6 +481,15 @@ class _PaperworkRequiredState extends State<PaperworkRequired> {
                   voterImage == null ? 'Take Voter ID Photo' : 'Retake Photo',
                 ),
               ),
+              const SizedBox(height: 10),
+              if (voterImage != null)
+                Image.file(
+                  File(voterImage!.path),
+                  height: 130,
+                  fit: BoxFit.cover,
+                )
+              else
+                const Text('No Voter ID image selected'),
             ],
           ),
           actions: [
