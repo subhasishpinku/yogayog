@@ -302,6 +302,7 @@ class _TruckConfirmScreenState extends State<TruckConfirmScreen> {
         ),
         bottomNavigationBar: Container(
           color:  const Color(0xFFF2F2F7),
+          padding: const EdgeInsets.only(bottom: 16),
           child: SafeArea(
             minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: _buildBookingActions(),

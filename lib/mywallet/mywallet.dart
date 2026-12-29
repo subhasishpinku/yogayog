@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:yogayog/addmoney/addmoney.dart';
 import 'package:yogayog/bookscreen/book_screen.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/viewledger_service.dart';
 import 'package:yogayog/history/history_screen.dart';
 import 'package:yogayog/homescreen/home_screen.dart';
 import 'package:yogayog/more/tools_information.dart';
@@ -21,6 +23,77 @@ class _MyWalletState extends State<MyWallet> {
   static const _blue = AppColors.primaryMain;
   static const _pageBackground = Color(0xFFF4F4FA);
   static const black = AppColors.primaryMain;
+
+  static const _recentTransactionCount = 5;
+
+  WalletLedger? _ledger;
+  bool _isLoadingLedger = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLedger();
+  }
+
+  Future<void> _loadLedger() async {
+    try {
+      final ledger = await ViewledgerService().getLedger();
+      if (!mounted) return;
+      setState(() {
+        _ledger = ledger;
+        _isLoadingLedger = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isLoadingLedger = false);
+      _showMessage(
+        error is ViewledgerException
+            ? error.message
+            : 'Unable to load wallet balance',
+      );
+    }
+  }
+
+  /// Formats a ledger amount; null means the ledger is not available yet.
+  String _moneyText(double? value) {
+    if (value == null) return _isLoadingLedger ? '₹...' : '₹--';
+    return NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: 2,
+    ).format(value);
+  }
+
+  String get _balanceText => _moneyText(_ledger?.currentBalance);
+
+  String _dateText(String value) {
+    final date = DateTime.tryParse(value);
+    return date == null ? value : DateFormat('d MMM yyyy, h:mm a').format(date);
+  }
+
+  /// The latest transactions, newest first.
+  List<WalletTransaction> get _recentTransactions {
+    final items = [...?_ledger?.transactions]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return items.take(_recentTransactionCount).toList();
+  }
+
+  /// Uses the most recent credit in the ledger as the last top-up.
+  String get _lastTopUpText {
+    final ledger = _ledger;
+    if (ledger == null) return 'Last topped up: --';
+    DateTime? latest;
+    for (final item in ledger.transactions) {
+      if (item.type.toLowerCase() != 'credit') continue;
+      final date = DateTime.tryParse(item.createdAt);
+      if (date != null && (latest == null || date.isAfter(latest))) {
+        latest = date;
+      }
+    }
+    if (latest == null) return 'No top-up yet';
+    return 'Last topped up: ${DateFormat('d MMM yyyy, h:mm a').format(latest)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -47,7 +120,7 @@ class _MyWalletState extends State<MyWallet> {
                       const SizedBox(height: 16),
                       _sectionHeader(),
                       const SizedBox(height: 10),
-                      _transactionCard(),
+                      ..._transactionList(),
                     ],
                   ),
                 ),
@@ -119,18 +192,18 @@ class _MyWalletState extends State<MyWallet> {
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
-            '₹10,000.00',
-            style: TextStyle(
+          Text(
+            _balanceText,
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 37,
               fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 3),
-          const Text(
-            'Last topped up: 31 Jul 2026, 7:13 AM',
-            style: TextStyle(color: Color(0xFFAAB1E9), fontSize: 12),
+          Text(
+            _lastTopUpText,
+            style: const TextStyle(color: Color(0xFFAAB1E9), fontSize: 12),
           ),
           const SizedBox(height: 17),
           Row(
@@ -183,7 +256,7 @@ class _MyWalletState extends State<MyWallet> {
       children: [
         Expanded(
           child: _summaryCard(
-            amount: '₹10,000',
+            amount: _moneyText(_ledger?.totalCredit),
             label: 'Total Credits',
             color: _blue,
           ),
@@ -191,7 +264,7 @@ class _MyWalletState extends State<MyWallet> {
         const SizedBox(width: 12),
         Expanded(
           child: _summaryCard(
-            amount: '₹0.00',
+            amount: _moneyText(_ledger?.totalDebit),
             label: 'Total Debits',
             color: const Color(0xFFC43F34),
           ),
@@ -221,12 +294,15 @@ class _MyWalletState extends State<MyWallet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            amount,
-            style: TextStyle(
-              color: color,
-              fontSize: 27,
-              fontWeight: FontWeight.w900,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: TextStyle(
+                color: color,
+                fontSize: 27,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -255,7 +331,37 @@ class _MyWalletState extends State<MyWallet> {
     );
   }
 
-  Widget _transactionCard() {
+  List<Widget> _transactionList() {
+    final items = _recentTransactions;
+    if (items.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Center(
+            child: _isLoadingLedger
+                ? const CircularProgressIndicator()
+                : Text(
+                    _ledger == null
+                        ? 'Unable to load transactions'
+                        : 'No transactions yet',
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+          ),
+        ),
+      ];
+    }
+    return [
+      for (final item in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _transactionCard(item),
+        ),
+    ];
+  }
+
+  Widget _transactionCard(WalletTransaction item) {
+    final isCredit = item.type.toLowerCase() == 'credit';
+    final color = isCredit ? const Color(0xFF27943D) : const Color(0xFFC43F34);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
@@ -275,20 +381,27 @@ class _MyWalletState extends State<MyWallet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                '127156796817',
-                style: TextStyle(color: Colors.grey, fontSize: 11),
+              Expanded(
+                child: Text(
+                  item.transactionId,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.grey, fontSize: 11),
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE4F8E8),
+                  color: isCredit
+                      ? const Color(0xFFE4F8E8)
+                      : const Color(0xFFFDE8E6),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text(
-                  '↑ Credit',
+                child: Text(
+                  isCredit ? '↑ Credit' : '↓ Debit',
                   style: TextStyle(
-                    color: Color(0xFF27943D),
+                    color: color,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -300,26 +413,28 @@ class _MyWalletState extends State<MyWallet> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Yogayog Credit — Wallet',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  item.transaction.isNotEmpty
+                      ? item.transaction
+                      : item.description,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
-                    '+₹10,000',
+                  Text(
+                    '${isCredit ? '+' : '-'}${_moneyText(item.amount)}',
                     style: TextStyle(
-                      color: Color(0xFF27943D),
+                      color: color,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Balance: ₹10,000',
+                    'Balance: ${_moneyText(item.runningBalance)}',
                     style: TextStyle(
                       color: _blue,
                       fontSize: 12,
@@ -331,9 +446,9 @@ class _MyWalletState extends State<MyWallet> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            '31 Jul 2026, 7:13 AM',
-            style: TextStyle(color: Colors.grey, fontSize: 11),
+          Text(
+            _dateText(item.createdAt),
+            style: const TextStyle(color: Colors.grey, fontSize: 11),
           ),
         ],
       ),
@@ -404,11 +519,13 @@ class _MyWalletState extends State<MyWallet> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _addMoney() {
-    Navigator.push(
+  Future<void> _addMoney() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const Addmoney()),
     );
+    // Show the new balance after returning from Add Money.
+    if (mounted) await _loadLedger();
   }
 
   void _viewLedger() {

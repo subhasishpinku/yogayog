@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
@@ -559,6 +561,7 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
   List<gmaps.LatLng> _routePoints = [];
   String? _routeKey;
   bool _routeLoading = false;
+  gmaps.GoogleMapController? _routeMapController;
 
   static const _googlePlacesApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
@@ -971,11 +974,52 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
         setState(() {
           if (_routeKey == routeKey) _routePoints = _decodePolyline(encoded);
         });
+        if (_routeKey == routeKey) unawaited(_fitRouteOnMap());
       }
     } catch (_) {
       // Keep the existing straight fallback line if directions are unavailable.
     } finally {
       _routeLoading = false;
+    }
+  }
+
+  /// Moves the camera so pickup, drop and the whole route are visible.
+  Future<void> _fitRouteOnMap() async {
+    final controller = _routeMapController;
+    if (controller == null ||
+        _pickupLatitude == null ||
+        _pickupLongitude == null ||
+        _dropLatitude == null ||
+        _dropLongitude == null) {
+      return;
+    }
+    var south = _pickupLatitude!;
+    var north = _pickupLatitude!;
+    var west = _pickupLongitude!;
+    var east = _pickupLongitude!;
+    for (final point in [
+      gmaps.LatLng(_dropLatitude!, _dropLongitude!),
+      ..._routePoints,
+    ]) {
+      if (point.latitude < south) south = point.latitude;
+      if (point.latitude > north) north = point.latitude;
+      if (point.longitude < west) west = point.longitude;
+      if (point.longitude > east) east = point.longitude;
+    }
+    try {
+      await controller.animateCamera(
+        south == north && west == east
+            ? gmaps.CameraUpdate.newLatLngZoom(gmaps.LatLng(south, west), 15)
+            : gmaps.CameraUpdate.newLatLngBounds(
+                gmaps.LatLngBounds(
+                  southwest: gmaps.LatLng(south, west),
+                  northeast: gmaps.LatLng(north, east),
+                ),
+                50,
+              ),
+      );
+    } catch (_) {
+      // The map may have been removed while the camera was moving.
     }
   }
 
@@ -2585,11 +2629,15 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
             _dropLongitude == null
         ? null
         : '${_pickupLatitude!},${_pickupLongitude!}|${_dropLatitude!},${_dropLongitude!}';
+    if (routeKey == null) _routeMapController = null;
     if (routeKey != null && routeKey != _routeKey && !_routeLoading) {
       _routeKey = routeKey;
       _routePoints = [];
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_loadRoutePolyline(routeKey: routeKey));
+        if (mounted) {
+          unawaited(_fitRouteOnMap());
+          unawaited(_loadRoutePolyline(routeKey: routeKey));
+        }
       });
     }
    const black = AppColors.primaryMain;
@@ -2609,8 +2657,8 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
                 _buildHeader(context),
                   
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 30),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2782,6 +2830,15 @@ class _BikeLocalScreenState extends State<BikeLocalScreen> {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(14),
                               child: gmaps.GoogleMap(
+                                onMapCreated: (controller) {
+                                  _routeMapController = controller;
+                                  unawaited(_fitRouteOnMap());
+                                },
+                                gestureRecognizers: {
+                                  Factory<OneSequenceGestureRecognizer>(
+                                    () => EagerGestureRecognizer(),
+                                  ),
+                                },
                                 initialCameraPosition: gmaps.CameraPosition(
                                   target: const gmaps.LatLng(22.5726, 88.3639),
                                   zoom: 12,

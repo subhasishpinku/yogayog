@@ -316,7 +316,10 @@ class _BikeConfirmScreemState extends State<BikeConfirmScreem> {
           color:  const Color(0xFFF2F2F7),
           child: SafeArea(
             minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: _buildBookingActions(),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _buildBookingActions(),
+            ),
           ),
         ),
       ),

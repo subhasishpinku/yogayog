@@ -163,8 +163,8 @@ class PickupRescheduled extends StatelessWidget {
             label,
             style: const TextStyle(color: Color(0xFF667085), fontSize: 11),
           ),
-          const Spacer(),
-          Flexible(
+          const SizedBox(width: 12),
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,

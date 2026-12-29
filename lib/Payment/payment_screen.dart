@@ -40,7 +40,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (!isCashOnDelivery) {
       // The payment API requires amount for every online payment, including
       // booking payments whose order payload may not contain it.
-      payload['amount'] = widget.amount;
+      // payload['amount'] = widget.amount;
+         payload['amount'] = 0.02;
+
       // payload['amount'] = isTopUp ? widget.amount : 1;
 
       final payment = await context
@@ -152,9 +154,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ),
       child: Scaffold(
         backgroundColor: black,
-        body: Container(
-          color:  const Color(0xFFF2F2F7),
-          child: SafeArea(
+        body: SafeArea(
+          child: Container(
+            color:  const Color(0xFFF2F2F7),
             child: Column(
               children: [
                 _header(),
@@ -177,35 +179,38 @@ class _PaymentScreenState extends State<PaymentScreen> {
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: context.watch<PaymentProvider>().isLoading
-                    ? null
-                    : _processPayment,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryButton,
-                  foregroundColor: Colors.black,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+        bottomNavigationBar: Container(
+          color: Colors.white,
+           child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: context.watch<PaymentProvider>().isLoading
+                      ? null
+                      : _processPayment,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryButton,
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  child: context.watch<PaymentProvider>().isLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Process Payment →'),
                 ),
-                child: context.watch<PaymentProvider>().isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Process Payment →'),
               ),
             ),
           ),

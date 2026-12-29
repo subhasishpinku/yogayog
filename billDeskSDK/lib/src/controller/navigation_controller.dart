@@ -185,6 +185,31 @@ class NavigationController extends GetxController {
                 message: "We're processing your payment request!")
             : const SizedBox.shrink(),
       ),
+      // Hides the raw callback response (JSON) until the SDK screen closes.
+      Obx(
+        () => bdModelShouldModalClose.value
+            ? const SizedBox.expand(
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(color: Colors.black),
+                      SizedBox(height: 20),
+                      Text(
+                        'Please wait...',
+                        style: TextStyle(
+                          color: Colors.black87,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
     ];
   }
 

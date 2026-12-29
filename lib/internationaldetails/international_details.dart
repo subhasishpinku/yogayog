@@ -511,6 +511,8 @@ class _InternationalDetailsState extends State<InternationalDetails> {
   double? dropLatitude;
   double? dropLongitude;
   gmaps.GoogleMapController? _routeMapController;
+  List<gmaps.LatLng> _routePoints = [];
+  String? _routeKey;
 
   @override
   void initState() {
@@ -3291,19 +3293,116 @@ class _InternationalDetailsState extends State<InternationalDetails> {
       ),
     );
   }
+  /// Loads the real road route between pickup and drop.
+  /// Overseas routes have no road, so those keep the curved line.
+  Future<void> _loadRoadRoute({
+    required String routeKey,
+    required gmaps.LatLng pickup,
+    required gmaps.LatLng drop,
+  }) async {
+    if (placesKey.isEmpty) return;
+    try {
+      final response = await Dio().get(
+        'https://maps.googleapis.com/maps/api/directions/json',
+        queryParameters: {
+          'origin': '${pickup.latitude},${pickup.longitude}',
+          'destination': '${drop.latitude},${drop.longitude}',
+          'mode': 'driving',
+          'key': placesKey,
+        },
+      );
+      final data = response.data;
+      final routes = data is Map ? data['routes'] : null;
+      final overview = routes is List && routes.isNotEmpty
+          ? routes.first['overview_polyline']
+          : null;
+      final encoded = overview is Map ? overview['points']?.toString() : null;
+      // Ignore the result if pickup or drop changed while it was loading.
+      if (encoded == null ||
+          encoded.isEmpty ||
+          !mounted ||
+          _routeKey != routeKey) {
+        return;
+      }
+      final points = _decodePolyline(encoded);
+      setState(() => _routePoints = points);
+      await _fitRouteOnMap(pickup, drop);
+    } catch (_) {
+      // Keep the curved fallback line if directions are unavailable.
+    }
+  }
+
+  List<gmaps.LatLng> _decodePolyline(String encoded) {
+    final points = <gmaps.LatLng>[];
+    var index = 0;
+    var latitude = 0;
+    var longitude = 0;
+
+    int nextDelta() {
+      var result = 0;
+      var shift = 0;
+      int value;
+      do {
+        value = encoded.codeUnitAt(index++) - 63;
+        result |= (value & 0x1f) << shift;
+        shift += 5;
+      } while (value >= 0x20 && index < encoded.length);
+      return (result & 1) != 0 ? ~(result >> 1) : result >> 1;
+    }
+
+    while (index < encoded.length) {
+      latitude += nextDelta();
+      longitude += nextDelta();
+      points.add(gmaps.LatLng(latitude / 1e5, longitude / 1e5));
+    }
+    return points;
+  }
+
+  /// Moves the camera so pickup, drop and the whole route are visible.
+  Future<void> _fitRouteOnMap(gmaps.LatLng pickup, gmaps.LatLng drop) async {
+    final controller = _routeMapController;
+    if (controller == null) return;
+    final points = [pickup, drop, ..._routePoints];
+    final latitudes = points.map((point) => point.latitude);
+    final longitudes = points.map((point) => point.longitude);
+    final southwest = gmaps.LatLng(
+      latitudes.reduce(math.min),
+      longitudes.reduce(math.min),
+    );
+    final northeast = gmaps.LatLng(
+      latitudes.reduce(math.max),
+      longitudes.reduce(math.max),
+    );
+    try {
+      await controller.animateCamera(
+        southwest == northeast
+            ? gmaps.CameraUpdate.newLatLngZoom(pickup, 15)
+            : gmaps.CameraUpdate.newLatLngBounds(
+                gmaps.LatLngBounds(southwest: southwest, northeast: northeast),
+                60,
+              ),
+      );
+    } catch (_) {
+      // The map may have been removed while the camera was moving.
+    }
+  }
+
   Widget _buildRouteMap() {
     final pickup = gmaps.LatLng(pickupLatitude!, pickupLongitude!);
     final drop = gmaps.LatLng(dropLatitude!, dropLongitude!);
-    final bounds = gmaps.LatLngBounds(
-      southwest: gmaps.LatLng(
-        pickup.latitude < drop.latitude ? pickup.latitude : drop.latitude,
-        pickup.longitude < drop.longitude ? pickup.longitude : drop.longitude,
-      ),
-      northeast: gmaps.LatLng(
-        pickup.latitude > drop.latitude ? pickup.latitude : drop.latitude,
-        pickup.longitude > drop.longitude ? pickup.longitude : drop.longitude,
-      ),
-    );
+    final routeKey =
+        '${pickup.latitude},${pickup.longitude}|${drop.latitude},${drop.longitude}';
+    if (routeKey != _routeKey) {
+      _routeKey = routeKey;
+      _routePoints = [];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(_fitRouteOnMap(pickup, drop));
+        unawaited(
+          _loadRoadRoute(routeKey: routeKey, pickup: pickup, drop: drop),
+        );
+      });
+    }
     return SizedBox(
       width: double.infinity,
       height: 350,
@@ -3314,20 +3413,7 @@ class _InternationalDetailsState extends State<InternationalDetails> {
             gmaps.GoogleMap(
               onMapCreated: (controller) {
                 _routeMapController = controller;
-                if (pickup.latitude == drop.latitude &&
-                    pickup.longitude == drop.longitude) {
-                  unawaited(
-                    controller.animateCamera(
-                      gmaps.CameraUpdate.newLatLngZoom(pickup, 12),
-                    ),
-                  );
-                } else {
-                  unawaited(
-                    controller.animateCamera(
-                      gmaps.CameraUpdate.newLatLngBounds(bounds, 60),
-                    ),
-                  );
-                }
+                unawaited(_fitRouteOnMap(pickup, drop));
               },
               initialCameraPosition: const gmaps.CameraPosition(
                 target: gmaps.LatLng(22.5726, 88.3639),
@@ -3373,7 +3459,9 @@ class _InternationalDetailsState extends State<InternationalDetails> {
               polylines: {
                 gmaps.Polyline(
                   polylineId: const gmaps.PolylineId('pickup_drop_route'),
-                  points: _curvedRoutePoints(pickup, drop),
+                  points: _routePoints.isEmpty
+                      ? _curvedRoutePoints(pickup, drop)
+                      : _routePoints,
                   color: AppColors.primaryMain,
                   width: 5,
                 ),

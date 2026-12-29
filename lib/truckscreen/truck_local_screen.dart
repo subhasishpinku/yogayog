@@ -903,6 +903,8 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
   double? _dropLatitude;
   double? _dropLongitude;
   gmaps.GoogleMapController? _routeMapController;
+  List<gmaps.LatLng> _routePoints = [];
+  String? _routeKey;
   bool _isLoadingRates = false;
 
   static const _googlePlacesApiKey = String.fromEnvironment(
@@ -2780,6 +2782,99 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
     });
   }
 
+  /// Loads the real road route between pickup and drop.
+  Future<void> _loadRoadRoute({
+    required String routeKey,
+    required gmaps.LatLng pickup,
+    required gmaps.LatLng drop,
+  }) async {
+    if (_googlePlacesApiKey.isEmpty) return;
+    try {
+      final response = await Dio().get(
+        'https://maps.googleapis.com/maps/api/directions/json',
+        queryParameters: {
+          'origin': '${pickup.latitude},${pickup.longitude}',
+          'destination': '${drop.latitude},${drop.longitude}',
+          'mode': 'driving',
+          'key': _googlePlacesApiKey,
+        },
+      );
+      final data = response.data;
+      final routes = data is Map ? data['routes'] : null;
+      final overview = routes is List && routes.isNotEmpty
+          ? routes.first['overview_polyline']
+          : null;
+      final encoded = overview is Map ? overview['points']?.toString() : null;
+      // Ignore the result if pickup or drop changed while it was loading.
+      if (encoded == null ||
+          encoded.isEmpty ||
+          !mounted ||
+          _routeKey != routeKey) {
+        return;
+      }
+      final points = _decodePolyline(encoded);
+      setState(() => _routePoints = points);
+      await _fitRouteOnMap(pickup, drop);
+    } catch (_) {
+      // Keep the curved fallback line if directions are unavailable.
+    }
+  }
+
+  List<gmaps.LatLng> _decodePolyline(String encoded) {
+    final points = <gmaps.LatLng>[];
+    var index = 0;
+    var latitude = 0;
+    var longitude = 0;
+
+    int nextDelta() {
+      var result = 0;
+      var shift = 0;
+      int value;
+      do {
+        value = encoded.codeUnitAt(index++) - 63;
+        result |= (value & 0x1f) << shift;
+        shift += 5;
+      } while (value >= 0x20 && index < encoded.length);
+      return (result & 1) != 0 ? ~(result >> 1) : result >> 1;
+    }
+
+    while (index < encoded.length) {
+      latitude += nextDelta();
+      longitude += nextDelta();
+      points.add(gmaps.LatLng(latitude / 1e5, longitude / 1e5));
+    }
+    return points;
+  }
+
+  /// Moves the camera so pickup, drop and the whole route are visible.
+  Future<void> _fitRouteOnMap(gmaps.LatLng pickup, gmaps.LatLng drop) async {
+    final controller = _routeMapController;
+    if (controller == null) return;
+    final points = [pickup, drop, ..._routePoints];
+    final latitudes = points.map((point) => point.latitude);
+    final longitudes = points.map((point) => point.longitude);
+    final southwest = gmaps.LatLng(
+      latitudes.reduce(math.min),
+      longitudes.reduce(math.min),
+    );
+    final northeast = gmaps.LatLng(
+      latitudes.reduce(math.max),
+      longitudes.reduce(math.max),
+    );
+    try {
+      await controller.animateCamera(
+        southwest == northeast
+            ? gmaps.CameraUpdate.newLatLngZoom(pickup, 15)
+            : gmaps.CameraUpdate.newLatLngBounds(
+                gmaps.LatLngBounds(southwest: southwest, northeast: northeast),
+                50,
+              ),
+      );
+    } catch (_) {
+      // The map may have been removed while the camera was moving.
+    }
+  }
+
   Widget _buildRouteMap() {
     const kolkata = gmaps.LatLng(22.5726, 88.3639);
     final pickup = _pickupLatitude != null && _pickupLongitude != null
@@ -2797,6 +2892,21 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
             points.map((point) => point.longitude).reduce((a, b) => a + b) /
                 points.length,
           );
+    if (pickup != null && drop != null) {
+      final routeKey =
+          '${pickup.latitude},${pickup.longitude}|${drop.latitude},${drop.longitude}';
+      if (routeKey != _routeKey) {
+        _routeKey = routeKey;
+        _routePoints = [];
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(_fitRouteOnMap(pickup, drop));
+          unawaited(
+            _loadRoadRoute(routeKey: routeKey, pickup: pickup, drop: drop),
+          );
+        });
+      }
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -2808,7 +2918,12 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
           child: Stack(
             children: [
               gmaps.GoogleMap(
-                onMapCreated: (controller) => _routeMapController = controller,
+                onMapCreated: (controller) {
+                  _routeMapController = controller;
+                  if (pickup != null && drop != null) {
+                    unawaited(_fitRouteOnMap(pickup, drop));
+                  }
+                },
                 initialCameraPosition: gmaps.CameraPosition(
                   target: center,
                   zoom: points.length > 1 ? 11.5 : 12.5,
@@ -2852,7 +2967,9 @@ class _TruckLocalScreenState extends State<TruckLocalScreen> {
                     ? {
                         gmaps.Polyline(
                           polylineId: const gmaps.PolylineId('pickup_to_drop'),
-                          points: _curvedRoutePoints(pickup, drop),
+                          points: _routePoints.isEmpty
+                              ? _curvedRoutePoints(pickup, drop)
+                              : _routePoints,
                           color: Colors.black,
                           width: 4,
                         ),

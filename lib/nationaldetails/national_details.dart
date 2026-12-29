@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -486,6 +487,36 @@ class PackageBox {
   }
 }
 
+/// Disposes [controllers] only when the bottom sheet has left the widget tree.
+/// `showModalBottomSheet` completes before the closing animation ends, so
+/// disposing right after awaiting it breaks the text fields still on screen.
+class _SheetControllersDisposer extends StatefulWidget {
+  const _SheetControllersDisposer({
+    required this.controllers,
+    required this.child,
+  });
+
+  final List<TextEditingController> controllers;
+  final Widget child;
+
+  @override
+  State<_SheetControllersDisposer> createState() =>
+      _SheetControllersDisposerState();
+}
+
+class _SheetControllersDisposerState extends State<_SheetControllersDisposer> {
+  @override
+  void dispose() {
+    for (final controller in widget.controllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class NationalDetails extends StatefulWidget {
   const NationalDetails({super.key});
 
@@ -539,6 +570,8 @@ class _NationalDetailsState extends State<NationalDetails> {
   double? dropLatitude;
   double? dropLongitude;
   gmaps.GoogleMapController? _locationMapController;
+  List<gmaps.LatLng> _routePoints = [];
+  String? _routeKey;
   static const Color blue = AppColors.primaryMain;
   static const Color yellow = AppColors.primaryButton;
   @override
@@ -1219,204 +1252,205 @@ class _NationalDetailsState extends State<NationalDetails> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-              10,
-              8,
-              10,
-              12 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD9DDE5),
-                        borderRadius: BorderRadius.circular(4),
+      builder: (sheetContext) => _SheetControllersDisposer(
+        controllers: [pickupCitySheetController, pickupStateSheetController],
+        child: StatefulBuilder(
+          builder: (context, setSheetState) => SafeArea(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                10,
+                8,
+                10,
+                12 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD9DDE5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Pickup details',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: () async {
-                      final selected = await _openPickupSearchDialog();
-                      if (selected != null) {
-                        pickupCitySheetController.text = pickupCity;
-                        pickupStateSheetController.text = pickupState;
-                        setSheetState(() {});
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(11),
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFFE0E2E8)),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              pickupAddress.isEmpty
-                                  ? 'Search pickup location'
-                                  : pickupAddress,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ),
-                          const Icon(Icons.search, color: Colors.black),
-                        ],
-                      ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Pickup details',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: pickupPinController,
-                          hintText: 'Pickup PIN',
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          // maxLength: 6,
-                          onChanged: (value) {
-                            pickupPincode = value;
-                            _loadAddressFromPincode(value, pickup: true);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: pickupHouseNumberController,
-                          hintText: 'House No',
-                          onChanged: (value) => pickupHouseNumber = value,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: pickupCitySheetController,
-                          hintText: 'City',
-                          onChanged: (value) => pickupCity = value.trim(),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: pickupStateSheetController,
-                          hintText: 'State',
-                          onChanged: (value) => pickupState = value.trim(),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: pickupNameController,
-                          hintText: 'Pickup Name',
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: pickupPhoneController,
-                          hintText: 'Pickup Phone',
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          // maxLength: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: 45,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final saved = await context
-                            .read<BikescreenProvider>()
-                            .savePickupLocation(
-                              payload: {
-                                'name': pickupNameController.text.trim(),
-                                'mobile': pickupPhoneController.text.trim(),
-                                'service_id': 4,
-                                'house_numb': pickupHouseNumberController.text
-                                    .trim(),
-                                'street': pickupAddress,
-                                'city': pickupCity,
-                                'district': pickupCity,
-                                'state': pickupState,
-                                'pin': pickupPinController.text.trim(),
-                                'country': 'India',
-                                'country_cde': 'IN',
-                                'flag': 'pick',
-                                'lat': pickupLatitude,
-                                'lon': pickupLongitude,
-                              },
-                            );
-                        if (!mounted) return;
-                        Navigator.pop(sheetContext);
-                        _showMessage(
-                          saved
-                              ? 'Pickup address saved successfully'
-                              : context
-                                        .read<BikescreenProvider>()
-                                        .errorMessage ??
-                                    'Unable to save pickup address',
-                        );
+                    const SizedBox(height: 12),
+                    InkWell(
+                      onTap: () async {
+                        final selected = await _openPickupSearchDialog();
+                        if (selected != null) {
+                          pickupCitySheetController.text = pickupCity;
+                          pickupStateSheetController.text = pickupState;
+                          setSheetState(() {});
+                        }
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFE0E2E8)),
                           borderRadius: BorderRadius.circular(11),
                         ),
-                      ),
-                      child: const Text(
-                        'Confirm Pickup & Continue →',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                pickupAddress.isEmpty
+                                    ? 'Search pickup location'
+                                    : pickupAddress,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            const Icon(Icons.search, color: Colors.black),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: pickupPinController,
+                            hintText: 'Pickup PIN',
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            // maxLength: 6,
+                            onChanged: (value) {
+                              pickupPincode = value;
+                              _loadAddressFromPincode(value, pickup: true);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: pickupHouseNumberController,
+                            hintText: 'House No',
+                            onChanged: (value) => pickupHouseNumber = value,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: pickupCitySheetController,
+                            hintText: 'City',
+                            onChanged: (value) => pickupCity = value.trim(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: pickupStateSheetController,
+                            hintText: 'State',
+                            onChanged: (value) => pickupState = value.trim(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: pickupNameController,
+                            hintText: 'Pickup Name',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: pickupPhoneController,
+                            hintText: 'Pickup Phone',
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            // maxLength: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final saved = await context
+                              .read<BikescreenProvider>()
+                              .savePickupLocation(
+                                payload: {
+                                  'name': pickupNameController.text.trim(),
+                                  'mobile': pickupPhoneController.text.trim(),
+                                  'service_id': 4,
+                                  'house_numb': pickupHouseNumberController.text
+                                      .trim(),
+                                  'street': pickupAddress,
+                                  'city': pickupCity,
+                                  'district': pickupCity,
+                                  'state': pickupState,
+                                  'pin': pickupPinController.text.trim(),
+                                  'country': 'India',
+                                  'country_cde': 'IN',
+                                  'flag': 'pick',
+                                  'lat': pickupLatitude,
+                                  'lon': pickupLongitude,
+                                },
+                              );
+                          if (!mounted) return;
+                          Navigator.pop(sheetContext);
+                          _showMessage(
+                            saved
+                                ? 'Pickup address saved successfully'
+                                : context
+                                          .read<BikescreenProvider>()
+                                          .errorMessage ??
+                                      'Unable to save pickup address',
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                        ),
+                        child: const Text(
+                          'Confirm Pickup & Continue →',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
-    pickupCitySheetController.dispose();
-    pickupStateSheetController.dispose();
   }
 
   Future<void> _showDropBottomSheet() async {
@@ -1425,203 +1459,205 @@ class _NationalDetailsState extends State<NationalDetails> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: Container(
-            padding: EdgeInsets.fromLTRB(
-              10,
-              8,
-              10,
-              12 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD9DDE5),
-                        borderRadius: BorderRadius.circular(4),
+      builder: (sheetContext) => _SheetControllersDisposer(
+        controllers: [dropStateSheetController],
+        child: StatefulBuilder(
+          builder: (context, setSheetState) => SafeArea(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                10,
+                8,
+                10,
+                12 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFD9DDE5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Drop details',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: () async {
-                      await _openDropSearchDialog(validateContact: false);
-                      if (mounted) {
-                        cityController.text = dropCity;
-                        dropStateSheetController.text = dropState;
-                        setSheetState(() {});
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(11),
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFFE0E2E8)),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              dropAddress == 'Tap to add destination' ||
-                                      dropAddress.isEmpty
-                                  ? 'Search drop location'
-                                  : dropAddress,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ),
-                          const Icon(Icons.search, color: Colors.black),
-                        ],
-                      ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Drop details',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: pinController,
-                          hintText: 'Drop PIN',
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          maxLength: 6,
-                          onChanged: (value) {
-                            dropPincode = value;
-                            _loadAddressFromPincode(value, pickup: false);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: houseNumberController,
-                          hintText: 'Drop House No',
-                          onChanged: (value) => dropHouseNumber = value,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: cityController,
-                          hintText: 'Drop city',
-                          onChanged: (value) => dropCity = value,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: dropStateSheetController,
-                          hintText: 'Drop state',
-                          onChanged: (value) => dropState = value,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _textField(
-                          controller: receiverNameController,
-                          hintText: 'Drop name',
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _textField(
-                          controller: mobileController,
-                          hintText: 'Drop phone',
-                          keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          maxLength: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    height: 45,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final saved = await context
-                            .read<BikescreenProvider>()
-                            .saveDropLocation(
-                              payload: {
-                                'name': receiverNameController.text.trim(),
-                                'mobile': mobileController.text.trim(),
-                                'service_id': 4,
-                                'house_numb': houseNumberController.text.trim(),
-                                'street': dropAddress,
-                                'city': dropCity,
-                                'district': dropCity,
-                                'state': dropState,
-                                'pin': pinController.text.trim(),
-                                'country': 'India',
-                                'country_cde': 'IN',
-                                'flag': 'drop',
-                                'lat': dropLatitude,
-                                'lon': dropLongitude,
-                              },
-                            );
-                        if (!mounted) return;
-                        Navigator.pop(sheetContext);
-                        _showMessage(
-                          saved
-                              ? 'Drop address saved successfully'
-                              : context
-                                        .read<BikescreenProvider>()
-                                        .errorMessage ??
-                                    'Unable to save drop address',
-                        );
+                    const SizedBox(height: 12),
+                    InkWell(
+                      onTap: () async {
+                        await _openDropSearchDialog(validateContact: false);
+                        if (mounted) {
+                          cityController.text = dropCity;
+                          dropStateSheetController.text = dropState;
+                          setSheetState(() {});
+                        }
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFE0E2E8)),
                           borderRadius: BorderRadius.circular(11),
                         ),
-                      ),
-                      child: const Text(
-                        'Confirm Drop & Continue →',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                dropAddress == 'Tap to add destination' ||
+                                        dropAddress.isEmpty
+                                    ? 'Search drop location'
+                                    : dropAddress,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            const Icon(Icons.search, color: Colors.black),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: pinController,
+                            hintText: 'Drop PIN',
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            maxLength: 6,
+                            onChanged: (value) {
+                              dropPincode = value;
+                              _loadAddressFromPincode(value, pickup: false);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: houseNumberController,
+                            hintText: 'Drop House No',
+                            onChanged: (value) => dropHouseNumber = value,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: cityController,
+                            hintText: 'Drop city',
+                            onChanged: (value) => dropCity = value,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: dropStateSheetController,
+                            hintText: 'Drop state',
+                            onChanged: (value) => dropState = value,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            controller: receiverNameController,
+                            hintText: 'Drop name',
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _textField(
+                            controller: mobileController,
+                            hintText: 'Drop phone',
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            maxLength: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      height: 45,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final saved = await context
+                              .read<BikescreenProvider>()
+                              .saveDropLocation(
+                                payload: {
+                                  'name': receiverNameController.text.trim(),
+                                  'mobile': mobileController.text.trim(),
+                                  'service_id': 4,
+                                  'house_numb': houseNumberController.text.trim(),
+                                  'street': dropAddress,
+                                  'city': dropCity,
+                                  'district': dropCity,
+                                  'state': dropState,
+                                  'pin': pinController.text.trim(),
+                                  'country': 'India',
+                                  'country_cde': 'IN',
+                                  'flag': 'drop',
+                                  'lat': dropLatitude,
+                                  'lon': dropLongitude,
+                                },
+                              );
+                          if (!mounted) return;
+                          Navigator.pop(sheetContext);
+                          _showMessage(
+                            saved
+                                ? 'Drop address saved successfully'
+                                : context
+                                          .read<BikescreenProvider>()
+                                          .errorMessage ??
+                                      'Unable to save drop address',
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                        ),
+                        child: const Text(
+                          'Confirm Drop & Continue →',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
-    dropStateSheetController.dispose();
   }
 
   Future<void> _openSavedLocations() async {
@@ -2685,7 +2721,10 @@ class _NationalDetailsState extends State<NationalDetails> {
     );
   }
 
-  bool _isKolkataLocation(String city, String address) {
+  bool _isKolkataLocation(String city, String address, String pincode) {
+    // Kolkata PIN codes start with 700. This also covers areas such as
+    // Salt Lake, where the city name is not returned as Kolkata.
+    if (RegExp(r'^700\d{3}$').hasMatch(pincode.trim())) return true;
     final value = '$city $address'.toLowerCase();
     return value.contains('kolkata') || value.contains('calcutta');
   }
@@ -2695,7 +2734,11 @@ class _NationalDetailsState extends State<NationalDetails> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Service unavailable'),
-        content: const Text('This area is not serviceable for this time'),
+        content: const Text(
+          'Pickup and drop are both within Kolkata. National delivery is not '
+          'available for this route. Please choose a different pickup or drop '
+          'location.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -2726,8 +2769,8 @@ class _NationalDetailsState extends State<NationalDetails> {
   }
 
   Future<bool> _rejectUnserviceableKolkataRoute() async {
-    if (!_isKolkataLocation(pickupCity, pickupAddress) ||
-        !_isKolkataLocation(dropCity, dropAddress)) {
+    if (!_isKolkataLocation(pickupCity, pickupAddress, pickupPincode) ||
+        !_isKolkataLocation(dropCity, dropAddress, dropPincode)) {
       return false;
     }
     await _showUnserviceableRouteAlert();
@@ -3170,6 +3213,8 @@ class _NationalDetailsState extends State<NationalDetails> {
 
   Future<void> _openPackageSelection() async {
     FocusScope.of(context).unfocus();
+    if (await _rejectUnserviceableKolkataRoute()) return;
+    if (!mounted) return;
     if (!_validatePackageFields()) {
       // await _showShipmentDetailsDialog();
       if (!mounted || !_validatePackageFields()) return;
@@ -3186,9 +3231,6 @@ class _NationalDetailsState extends State<NationalDetails> {
       pinController.text.trim(),
     );
     if (!dropServiceable || !mounted) return;
-
-    if (await _rejectUnserviceableKolkataRoute()) return;
-    if (!mounted) return;
 
     Navigator.push(
       context,
@@ -3629,9 +3671,115 @@ class _NationalDetailsState extends State<NationalDetails> {
     );
   }
 
+  /// Loads the real road route between pickup and drop.
+  Future<void> _loadRoadRoute({
+    required String routeKey,
+    required gmaps.LatLng pickup,
+    required gmaps.LatLng drop,
+  }) async {
+    if (placesKey.isEmpty) return;
+    try {
+      final response = await Dio().get(
+        'https://maps.googleapis.com/maps/api/directions/json',
+        queryParameters: {
+          'origin': '${pickup.latitude},${pickup.longitude}',
+          'destination': '${drop.latitude},${drop.longitude}',
+          'mode': 'driving',
+          'key': placesKey,
+        },
+      );
+      final data = response.data;
+      final routes = data is Map ? data['routes'] : null;
+      final overview = routes is List && routes.isNotEmpty
+          ? routes.first['overview_polyline']
+          : null;
+      final encoded = overview is Map ? overview['points']?.toString() : null;
+      // Ignore the result if pickup or drop changed while it was loading.
+      if (encoded == null ||
+          encoded.isEmpty ||
+          !mounted ||
+          _routeKey != routeKey) {
+        return;
+      }
+      final points = _decodePolyline(encoded);
+      setState(() => _routePoints = points);
+      await _fitRouteOnMap(pickup, drop);
+    } catch (_) {
+      // Keep the straight fallback line if directions are unavailable.
+    }
+  }
+
+  List<gmaps.LatLng> _decodePolyline(String encoded) {
+    final points = <gmaps.LatLng>[];
+    var index = 0;
+    var latitude = 0;
+    var longitude = 0;
+
+    int nextDelta() {
+      var result = 0;
+      var shift = 0;
+      int value;
+      do {
+        value = encoded.codeUnitAt(index++) - 63;
+        result |= (value & 0x1f) << shift;
+        shift += 5;
+      } while (value >= 0x20 && index < encoded.length);
+      return (result & 1) != 0 ? ~(result >> 1) : result >> 1;
+    }
+
+    while (index < encoded.length) {
+      latitude += nextDelta();
+      longitude += nextDelta();
+      points.add(gmaps.LatLng(latitude / 1e5, longitude / 1e5));
+    }
+    return points;
+  }
+
+  /// Moves the camera so pickup, drop and the whole route are visible.
+  Future<void> _fitRouteOnMap(gmaps.LatLng pickup, gmaps.LatLng drop) async {
+    final controller = _locationMapController;
+    if (controller == null) return;
+    final points = [pickup, drop, ..._routePoints];
+    final latitudes = points.map((point) => point.latitude);
+    final longitudes = points.map((point) => point.longitude);
+    final southwest = gmaps.LatLng(
+      latitudes.reduce(math.min),
+      longitudes.reduce(math.min),
+    );
+    final northeast = gmaps.LatLng(
+      latitudes.reduce(math.max),
+      longitudes.reduce(math.max),
+    );
+    try {
+      await controller.animateCamera(
+        southwest == northeast
+            ? gmaps.CameraUpdate.newLatLngZoom(pickup, 15)
+            : gmaps.CameraUpdate.newLatLngBounds(
+                gmaps.LatLngBounds(southwest: southwest, northeast: northeast),
+                50,
+              ),
+      );
+    } catch (_) {
+      // The map may have been removed while the camera was moving.
+    }
+  }
+
   Widget _locationRouteMap() {
     final pickup = gmaps.LatLng(pickupLatitude!, pickupLongitude!);
     final drop = gmaps.LatLng(dropLatitude!, dropLongitude!);
+    final routeKey =
+        '${pickup.latitude},${pickup.longitude}|${drop.latitude},${drop.longitude}';
+    if (routeKey != _routeKey) {
+      _routeKey = routeKey;
+      _routePoints = [];
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(_fitRouteOnMap(pickup, drop));
+        unawaited(
+          _loadRoadRoute(routeKey: routeKey, pickup: pickup, drop: drop),
+        );
+      });
+    }
     return SizedBox(
       width: double.infinity,
       height: 360,
@@ -3649,7 +3797,10 @@ class _NationalDetailsState extends State<NationalDetails> {
                   () => EagerGestureRecognizer(),
                 ),
               },
-              onMapCreated: (controller) => _locationMapController = controller,
+              onMapCreated: (controller) {
+                _locationMapController = controller;
+                unawaited(_fitRouteOnMap(pickup, drop));
+              },
               markers: {
                 gmaps.Marker(
                   markerId: const gmaps.MarkerId('pickup'),
@@ -3685,7 +3836,7 @@ class _NationalDetailsState extends State<NationalDetails> {
               polylines: {
                 gmaps.Polyline(
                   polylineId: const gmaps.PolylineId('pickup_drop_route'),
-                  points: [pickup, drop],
+                  points: _routePoints.isEmpty ? [pickup, drop] : _routePoints,
                   color: AppColors.primaryMain,
                   width: 5,
                 ),

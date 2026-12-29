@@ -38,6 +38,7 @@ class _ViewledgerState extends State<Viewledger> {
       child: Scaffold(
         backgroundColor: _background,
         body: SafeArea(
+          top: false,
           child: Column(
             children: [
               _header(),
@@ -67,7 +68,13 @@ class _ViewledgerState extends State<Viewledger> {
     return Container(
       width: double.infinity,
       color: _blue,
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+      // Extends the black header behind the status bar.
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14 + MediaQuery.paddingOf(context).top,
+        20,
+        20,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

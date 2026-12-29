@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yogayog/adddropadress/add_drop_address_service.dart';
 import 'package:yogayog/adddropadress/provider/add_drop_address_provider.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/home_service.dart';
 
 class AddDropAddress extends StatefulWidget {
   const AddDropAddress({super.key, this.serviceId = 1});
@@ -35,6 +37,20 @@ class _AddDropAddressState extends State<AddDropAddress> {
   String? _pincodeMessage;
   String _selectedArea = '';
   final _suggestionsKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedName();
+  }
+
+  Future<void> _loadSavedName() async {
+    final preferences = await SharedPreferences.getInstance();
+    final name = preferences.getString(HomeService.profileNameKey) ?? '';
+    // Do not overwrite a name the user has already started typing.
+    if (!mounted || _name.text.isNotEmpty) return;
+    _name.text = name.trim();
+  }
 
   Future<void> _onPincodeChanged(String value) async {
     final pincode = value.trim();
@@ -160,7 +176,7 @@ class _AddDropAddressState extends State<AddDropAddress> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _field('FULL NAME', 'John Doe', _name),
+                          _field('FULL NAME', 'Enter full name', _name),
                           _field(
                             'MOBILE NUMBER',
                             '9876543210',

@@ -253,7 +253,12 @@ class _ClaimsRefundScreenState extends State<ClaimsRefundScreen> {
           ),
         ),
         bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(9, 7, 9, 9),
+          minimum: EdgeInsets.fromLTRB(
+            9,
+            7,
+            9,
+            16 + MediaQuery.paddingOf(context).bottom,
+          ),
           child: ElevatedButton(
             onPressed: () async {
               if (!hasSelectedOrder) {
