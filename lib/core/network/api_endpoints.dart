@@ -36,6 +36,9 @@ class ApiEndpoints {
   static const String invoices = "orders/invoices";
   static const String sendIssue = "order/send-issue";
   static const String getIssues = "order/get-issues";
+  static const String createTicket = "ticket/create";
+  static const String ticketList = "ticket/list";
+  static String ticketDetails(int ticketId) => 'ticket/details/$ticketId';
   static const String reschedulePickup = "order/reschedule-pickup";
   static String invoiceDownload(int orderId) => 'orders/$orderId/invoice/download';
 

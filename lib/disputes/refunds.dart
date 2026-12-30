@@ -2,6 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
 import 'package:yogayog/disputes/provider/disputes_provider.dart';
+import 'package:yogayog/disputes/refundsdetails.dart';
+
+/// API `claim_type` values and the text shown for each of them.
+const _ticketTypes = <String, String>{
+  'wallet_payment_issues': 'Wallet Payment Issues',
+  'incorrect_charges': 'Incorrect Charges',
+  'order_delivery_problems': 'Order Delivery Problems',
+  'account_kyc_issues': 'Account KYC Issues',
+  'website_bugs': 'Website Bugs',
+  'other': 'Other',
+};
 
 class Refunds extends StatefulWidget {
   const Refunds({super.key});
@@ -32,13 +43,28 @@ class _RefundsState extends State<Refunds> {
   }
 
   Future<void> _loadIssues() async {
-    final issues = await _provider.getIssues();
+    // Support tickets first, then the order claims shown here before.
+    final results = await Future.wait([
+      _provider.getTickets(),
+      _provider.getIssues(),
+    ]);
     if (!mounted) return;
+    final tickets = results[0];
+    final ticketIds = tickets.map((ticket) => ticket.claimId).toSet();
     setState(() {
-      _issues = issues;
+      _issues = [
+        ...tickets,
+        ...results[1].where((issue) => !ticketIds.contains(issue.claimId)),
+      ];
       _isLoading = false;
       _errorMessage = _provider.errorMessage;
     });
+    final error = _errorMessage;
+    if (error != null && _issues.isNotEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
   }
  static const black = AppColors.primaryMain;
   @override
@@ -77,12 +103,20 @@ class _RefundsState extends State<Refunds> {
           ),
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(6, 14, 6, 20),
+          // Keeps the last card clear of the phone's navigation bar.
+          padding: EdgeInsets.fromLTRB(
+            6,
+            14,
+            6,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
-            Row(
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
               children: [
-                _tabButton('Open (${_openCount()})', 0),
-                const SizedBox(width: 7),
+                 _createTicketButton(),
+                _tabButton('My Tickets (${_openCount()})', 0),
                 _tabButton('Resolved (${_resolvedCount()})', 1),
               ],
             ),
@@ -92,7 +126,7 @@ class _RefundsState extends State<Refunds> {
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (_errorMessage != null)
+            else if (_errorMessage != null && _issues.isEmpty)
               _emptyCard(_errorMessage!)
             else
               ...(_claimsForSelectedTab().isEmpty
@@ -107,7 +141,12 @@ class _RefundsState extends State<Refunds> {
                         .map(
                           (claim) => Padding(
                             padding: const EdgeInsets.only(bottom: 11),
-                            child: _apiClaimCard(claim),
+                            child: GestureDetector(
+                              onTap: claim.ticketId == null
+                                  ? null
+                                  : () => _openTicketDetails(claim),
+                              child: _apiClaimCard(claim),
+                            ),
                           ),
                         )
                         .toList()),
@@ -180,10 +219,41 @@ class _RefundsState extends State<Refunds> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            'Order ${claim.orderId} · Submitted ${claim.createdAt}',
-            style: const TextStyle(color: Color(0xFF667085), fontSize: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  claim.orderId.isEmpty
+                      ? 'Submitted ${claim.createdAt}'
+                      : 'Order ${claim.orderId} · Submitted ${claim.createdAt}',
+                  style: const TextStyle(
+                    color: Color(0xFF667085),
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              if (claim.ticketId != null) ...[
+                const SizedBox(width: 8),
+                _detailsButton(claim),
+              ],
+            ],
           ),
+          if (claim.orderId.isEmpty && claim.remarks.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(claim.remarks, style: const TextStyle(fontSize: 12)),
+          ],
+          if (claim.picture.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.network(
+                claim.picture,
+                height: 110,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
@@ -217,8 +287,77 @@ class _RefundsState extends State<Refunds> {
       case 'damaged':
         return 'Payment & refund';
       default:
-        return code.isEmpty ? 'Claim' : code;
+        return _ticketTypes[code] ?? (code.isEmpty ? 'Claim' : code);
     }
+  }
+
+  Widget _detailsButton(DisputeIssue ticket) {
+    return ElevatedButton(
+      onPressed: () => _openTicketDetails(ticket),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primaryButton,
+        foregroundColor: _blue,
+        elevation: 0,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      child: const Text(
+        'Details',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+
+  void _openTicketDetails(DisputeIssue ticket) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RefundsDetails(
+          ticketId: ticket.ticketId!,
+          issueLabel: _issueLabel(ticket.claimType),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCreateTicket() async {
+    final message = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: false,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _CreateTicketSheet(provider: _provider),
+    );
+    if (message == null || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    setState(() => _selectedTab = 0);
+    await _loadIssues();
+  }
+
+  Widget _createTicketButton() {
+    return GestureDetector(
+      onTap: _openCreateTicket,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.primaryButton,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Text(
+          '+ Create Ticket',
+          style: TextStyle(
+            color: _blue,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _tabButton(String label, int index) {
@@ -446,6 +585,222 @@ class _RefundsState extends State<Refunds> {
           color: _blue,
           fontSize: 11,
           fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _CreateTicketSheet extends StatefulWidget {
+  const _CreateTicketSheet({required this.provider});
+
+  final DisputesProvider provider;
+
+  @override
+  State<_CreateTicketSheet> createState() => _CreateTicketSheetState();
+}
+
+class _CreateTicketSheetState extends State<_CreateTicketSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _remarksController = TextEditingController();
+  String? _claimType;
+  bool _isTypeListOpen = false;
+  bool _isSubmitting = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _remarksController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isSubmitting = true;
+      _isTypeListOpen = false;
+      _errorMessage = null;
+    });
+    final message = await widget.provider.createTicket(
+      claimType: _claimType!,
+      remarks: _remarksController.text.trim(),
+    );
+    if (!mounted) return;
+    if (message != null) {
+      Navigator.of(context).pop(message);
+      return;
+    }
+    setState(() {
+      _isSubmitting = false;
+      _errorMessage =
+          widget.provider.errorMessage ?? 'Unable to create ticket';
+    });
+  }
+
+  /// The options open inside the form, so they always appear below the field.
+  Widget _issueTypeField() {
+    return FormField<String>(
+      validator: (value) =>
+          value == null ? 'Please select an issue type' : null,
+      builder: (field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: _isSubmitting
+                ? null
+                : () {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _isTypeListOpen = !_isTypeListOpen);
+                  },
+            child: InputDecorator(
+              isEmpty: _claimType == null,
+              decoration: _decoration('Select issue type').copyWith(
+                errorText: field.errorText,
+                suffixIcon: Icon(
+                  _isTypeListOpen
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                ),
+              ),
+              child: Text(
+                _ticketTypes[_claimType] ?? '',
+                style: const TextStyle(fontSize: 13),
+              ),
+            ),
+          ),
+          if (_isTypeListOpen)
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE1E4EC)),
+              ),
+              child: Column(
+                children: [
+                  for (final type in _ticketTypes.entries)
+                    InkWell(
+                      onTap: () {
+                        field.didChange(type.key);
+                        if (field.hasError) field.validate();
+                        setState(() {
+                          _claimType = type.key;
+                          _isTypeListOpen = false;
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                type.value,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            if (type.key == _claimType)
+                              const Icon(Icons.check, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+      contentPadding: const EdgeInsets.all(13),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE1E4EC)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const labelStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
+    final media = MediaQuery.of(context);
+    return PopScope(
+      canPop: !_isSubmitting,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          18,
+          16,
+          16 + media.viewInsets.bottom + media.padding.bottom,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Create Ticket',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 16),
+              const Text('Issue type', style: labelStyle),
+              const SizedBox(height: 7),
+              _issueTypeField(),
+              const SizedBox(height: 14),
+              const Text('Remarks', style: labelStyle),
+              const SizedBox(height: 7),
+              TextFormField(
+                controller: _remarksController,
+                enabled: !_isSubmitting,
+                maxLines: 3,
+                style: const TextStyle(fontSize: 13),
+                decoration: _decoration('Describe what happened...'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter remarks'
+                    : null,
+              ),
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
+              ],
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: _isSubmitting ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  foregroundColor: AppColors.primaryMain,
+                  minimumSize: const Size.fromHeight(48),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text(
+                        'Submit Ticket',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

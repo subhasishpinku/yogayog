@@ -38,6 +38,50 @@ class DisputesProvider extends ChangeNotifier {
     }
   }
 
+  Future<List<DisputeIssue>> getTickets() async {
+    _errorMessage = null;
+    try {
+      final tickets = await _service.getTickets();
+      return tickets.map(DisputeIssue.fromJson).toList();
+    } on DisputesException catch (error) {
+      _errorMessage = error.message;
+      return const [];
+    }
+  }
+
+  Future<DisputeIssue?> getTicketDetails(int ticketId) async {
+    _errorMessage = null;
+    try {
+      return DisputeIssue.fromJson(await _service.getTicketDetails(ticketId));
+    } on DisputesException catch (error) {
+      _errorMessage = error.message;
+      return null;
+    }
+  }
+
+  /// Returns the server's success message, or null when the ticket failed.
+  Future<String?> createTicket({
+    required String claimType,
+    required String remarks,
+  }) async {
+    if (_isSubmitting) return null;
+    _isSubmitting = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      return await _service.createTicket(
+        claimType: claimType,
+        remarks: remarks,
+      );
+    } on DisputesException catch (error) {
+      _errorMessage = error.message;
+      return null;
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> submitIssue({required int orderId, required String issue, required String description, required List<XFile> photos, XFile? video}) async {
     if (_isSubmitting) return false;
     _isSubmitting = true;
@@ -64,6 +108,9 @@ class DisputeIssue {
     required this.status,
     required this.remarks,
     required this.createdAt,
+    this.picture = '',
+    this.ticketId,
+    this.updatedAt = '',
   });
 
   factory DisputeIssue.fromJson(Map<String, dynamic> json) {
@@ -74,6 +121,9 @@ class DisputeIssue {
       status: json['status']?.toString() ?? '',
       remarks: json['remarks']?.toString() ?? '',
       createdAt: json['created_at']?.toString() ?? '',
+      picture: json['picture']?.toString() ?? '',
+      ticketId: int.tryParse(json['ticket_id']?.toString() ?? ''),
+      updatedAt: json['updated_at']?.toString() ?? '',
     );
   }
 
@@ -83,4 +133,9 @@ class DisputeIssue {
   final String status;
   final String remarks;
   final String createdAt;
+  final String picture;
+
+  /// Set only for support tickets; order claims have no ticket id.
+  final int? ticketId;
+  final String updatedAt;
 }

@@ -42,7 +42,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
       // booking payments whose order payload may not contain it.
       // payload['amount'] = widget.amount;
          payload['amount'] = 0.02;
-
       // payload['amount'] = isTopUp ? widget.amount : 1;
 
       final payment = await context
