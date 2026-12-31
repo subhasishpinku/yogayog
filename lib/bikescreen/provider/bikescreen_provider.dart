@@ -117,6 +117,7 @@ class BikescreenProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
+      print("payload_Bike $payload");
       return await _service.createOrder(payload: payload);
     } on BikescreenException catch (error) {
       _errorMessage = error.message;

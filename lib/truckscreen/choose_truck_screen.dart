@@ -326,7 +326,7 @@ class _ChooseTruckScreenState extends State<ChooseTruckScreen> {
                   const SizedBox(height: 3),
 
                   Text(
-                    'Shipment weight: ${totalWeight.toStringAsFixed(2)} kg',
+                    'Capacity: ${vehicle.vehicleWeight.toStringAsFixed(0)} kg',
                     style: const TextStyle(
                       color: Color(0xFF8A8F9C),
                       fontSize: 11,

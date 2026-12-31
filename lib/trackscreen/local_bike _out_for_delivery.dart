@@ -1,15 +1,22 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
+import 'package:intl/intl.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/home_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LocalBikeOutForDelivery extends StatefulWidget {
   const LocalBikeOutForDelivery({
     super.key,
-    this.trackingNumber = 'YCG-2025-00921',
+    this.trackingNumber = '',
+    this.serviceName = '',
+    this.subServiceName = '',
     this.pickupName = '',
     this.pickupCity = '',
     this.pickupAddress = '',
@@ -28,6 +35,8 @@ class LocalBikeOutForDelivery extends StatefulWidget {
   });
 
   final String trackingNumber;
+  final String serviceName;
+  final String subServiceName;
   final String pickupName;
   final String pickupCity;
   final String pickupAddress;
@@ -60,12 +69,119 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
   gmaps.GoogleMapController? _mapController;
   bool _isMapLoading = true;
   List<gmaps.LatLng> _routePoints = const [];
+  String _routeDistance = '';
+  String _routeDuration = '';
+  TrackOrderData? _tracking;
+  bool _isTrackingLoading = true;
   static const _googleMapsApiKey = 'AIzaSyC6atqg-XZ8SVzSlLrt5W5mhCgkG-8h6Lo';
 
   @override
   void initState() {
     super.initState();
+    _logBooking();
     _loadMapLocations();
+    _loadTracking();
+  }
+
+  /// Prints an API response to the console in debug builds only.
+  void _logApi(String name, Object? response) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(response);
+    } catch (_) {
+      text = response.toString();
+    }
+    debugPrint('===== [LocalBike] $name =====');
+    for (final line in text.split('\n')) {
+      // Android cuts long console lines, so print them in parts.
+      for (var start = 0; start < line.length; start += 800) {
+        final end = start + 800 < line.length ? start + 800 : line.length;
+        debugPrint(line.substring(start, end));
+      }
+    }
+    debugPrint('===== [LocalBike] $name END =====');
+  }
+
+  void _logBooking() => _logApi('bookings (data passed to this page)', {
+    'tracking_number': widget.trackingNumber,
+    'service_name': widget.serviceName,
+    'sub_service_name': widget.subServiceName,
+    'status': widget.status,
+    'order_date': widget.orderDate,
+    'amount': widget.amount,
+    'payment_done': widget.paymentDone,
+    'payment_mode': widget.paymentMode,
+    'pickup': {
+      'name': widget.pickupName,
+      'mobile': widget.pickupMobile,
+      'city': widget.pickupCity,
+      'address': widget.pickupAddress,
+    },
+    'drop': {
+      'name': widget.dropName,
+      'mobile': widget.dropMobile,
+      'city': widget.dropCity,
+      'address': widget.dropAddress,
+    },
+    'rider': {'name': widget.riderName, 'mobile': widget.riderMobile},
+  });
+
+  void _logTracking(TrackOrderData data) => _logApi('track-order', {
+    'order_id': data.orderId,
+    'customer_name': data.customerName,
+    'weight': data.weight,
+    'value': data.value,
+    'status': data.status,
+    'last_updated': data.lastUpdated,
+    'timeline': [
+      for (final event in data.timeline)
+        {
+          'status': event.status,
+          'created_at': event.createdAt,
+          'updated_at': event.updatedAt,
+        },
+    ],
+  });
+
+  Future<void> _loadTracking() async {
+    TrackOrderData? tracking;
+    if (widget.trackingNumber.isNotEmpty) {
+      try {
+        tracking = await HomeService().trackOrder(widget.trackingNumber);
+        _logTracking(tracking);
+      } catch (error) {
+        _logApi('track-order ERROR', error.toString());
+        // The page still shows the booking data it was opened with.
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _tracking = tracking;
+      _isTrackingLoading = false;
+    });
+  }
+
+  bool get _isDelivered => widget.status.trim().toLowerCase() == 'delivered';
+
+  String get _weightText {
+    final weight = _tracking?.weight;
+    if (weight == null) return '—';
+    final text = weight
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '');
+    return '$text kg';
+  }
+
+  String get _riderInitials {
+    final parts = widget.riderName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'R';
+    final last = parts.length > 1 ? parts.last[0] : '';
+    return '${parts.first[0]}$last'.toUpperCase();
   }
 
   Future<void> _loadMapLocations() async {
@@ -106,6 +222,7 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
         },
       );
       final data = response.data;
+      _logApi('Google directions', data);
       final encoded =
           data is Map &&
               data['routes'] is List &&
@@ -113,8 +230,14 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
           ? ((data['routes'] as List).first['overview_polyline']?['points'])
           : null;
       if (encoded is! String || encoded.isEmpty) return const [];
+      final legs = (data['routes'] as List).first['legs'];
+      if (legs is List && legs.isNotEmpty) {
+        _routeDistance = legs.first['distance']?['text']?.toString() ?? '';
+        _routeDuration = legs.first['duration']?['text']?.toString() ?? '';
+      }
       return _decodePolyline(encoded);
-    } catch (_) {
+    } catch (error) {
+      _logApi('Google directions ERROR', error.toString());
       return const [];
     }
   }
@@ -154,9 +277,14 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
     if (address.trim().isEmpty) return null;
     try {
       final locations = await locationFromAddress(address);
+      _logApi('Geocoding: $address', [
+        for (final item in locations)
+          {'lat': item.latitude, 'lng': item.longitude},
+      ]);
       if (locations.isEmpty) return null;
       return gmaps.LatLng(locations.first.latitude, locations.first.longitude);
-    } catch (_) {
+    } catch (error) {
+      _logApi('Geocoding ERROR: $address', error.toString());
       return null;
     }
   }
@@ -191,6 +319,7 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
       child: Scaffold(
         backgroundColor: page,
         body: SafeArea(
+          top: false,
           child: Column(
             children: [
               _header(),
@@ -222,7 +351,12 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
   Widget _header() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(8, 7, 8, 22),
+      padding: EdgeInsets.fromLTRB(
+        8,
+        7 + MediaQuery.paddingOf(context).top,
+        8,
+        22,
+      ),
       color: navy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,7 +389,10 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
             children: [
               Expanded(
                 child: Text(
-                  'Local Bike · ${widget.status}',
+                  [
+                    widget.serviceName,
+                    widget.status,
+                  ].where((text) => text.trim().isNotEmpty).join(' · '),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -263,30 +400,31 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F8EC),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.circle, color: green, size: 8),
-                    SizedBox(width: 4),
-                    Text(
-                      'Live',
-                      style: TextStyle(
-                        color: green,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
+              if (!_isDelivered)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F8EC),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.circle, color: green, size: 8),
+                      SizedBox(width: 4),
+                      Text(
+                        'Live',
+                        style: TextStyle(
+                          color: green,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ],
@@ -354,7 +492,10 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
           Positioned(
             left: 0,
             top: 12,
-            child: _mapLabel('Rider distance', '2.1 km away'),
+            child: _mapLabel(
+              'Pickup to drop',
+              _routeDistance.isEmpty ? '—' : _routeDistance,
+            ),
           ),
           Positioned(
             right: 0,
@@ -377,12 +518,6 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
                 ),
               ),
             ),
-          ),
-          const Positioned(left: 124, top: 66, child: _BikePin()),
-          const Positioned(
-            right: 52,
-            bottom: 42,
-            child: Icon(Icons.location_on, color: Color(0xFFE5B900), size: 25),
           ),
         ],
       ),
@@ -455,20 +590,20 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
         color: const Color(0xFFF0F2FF),
         borderRadius: BorderRadius.circular(15),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Estimated Arrival',
+                const Text(
+                  'Estimated Travel Time',
                   style: TextStyle(color: Colors.grey, fontSize: 11),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'Today · ~15 minutes',
-                  style: TextStyle(
+                  _routeDuration.isEmpty ? '—' : _routeDuration,
+                  style: const TextStyle(
                     color: green,
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
@@ -477,7 +612,7 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
               ],
             ),
           ),
-          Text('⚡', style: TextStyle(fontSize: 29)),
+          const Text('⚡', style: TextStyle(fontSize: 29)),
         ],
       ),
     );
@@ -493,9 +628,9 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
           CircleAvatar(
             radius: 22,
             backgroundColor: const Color(0xFFECEFFF),
-            child: const Text(
-              'SK',
-              style: TextStyle(color: navy, fontWeight: FontWeight.w900),
+            child: Text(
+              _riderInitials,
+              style: const TextStyle(color: navy, fontWeight: FontWeight.w900),
             ),
           ),
           const SizedBox(width: 12),
@@ -557,8 +692,12 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
       padding: const EdgeInsets.only(top: 10),
       child: Row(
         children: [
-          _infoTile('📦', '2 kg', 'Weight'),
-          _infoTile('🛵', 'Bike', 'Vehicle'),
+          _infoTile('📦', _weightText, 'Weight'),
+          _infoTile(
+            '🛵',
+            widget.serviceName.isEmpty ? '—' : widget.serviceName,
+            'Vehicle',
+          ),
           _infoTile(
             '💵',
             widget.paymentDone
@@ -584,10 +723,12 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
             const SizedBox(height: 3),
             Text(
               value,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
             Text(
               label,
+              textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.grey, fontSize: 10),
             ),
           ],
@@ -618,7 +759,10 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
             'To',
             '${widget.dropName.isEmpty ? 'Drop' : widget.dropName}\n${widget.dropAddress.isEmpty ? '—' : widget.dropAddress}',
           ),
-          _detailRow('Service', 'Local – Bike'),
+          _detailRow(
+            'Service',
+            widget.serviceName.isEmpty ? '—' : widget.serviceName,
+          ),
           _detailRow(
             'Booked On',
             widget.orderDate.isEmpty ? '—' : widget.orderDate,
@@ -660,51 +804,56 @@ class _LocalBikeOutForDeliveryState extends State<LocalBikeOutForDelivery> {
   }
 
   Widget _timeline() {
+    if (_isTrackingLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final events = [...?_tracking?.timeline]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    if (events.isEmpty) {
+      // No history from the API: show only the booking's current status.
+      return _TimelineItem(
+        widget.status,
+        widget.orderDate.isEmpty ? '—' : 'Booked on ${widget.orderDate}',
+        'Current status',
+        _isDelivered ? Icons.check : Icons.circle,
+        _isDelivered ? navy : yellow,
+        last: true,
+      );
+    }
+
     return Column(
       children: [
-        _TimelineItem(
-          'Booking Confirmed',
-          'Order ${widget.orderDate.isEmpty ? widget.trackingNumber : widget.orderDate}',
-          widget.paymentDone ? 'Payment received' : 'Payment pending',
-          Icons.check,
-          navy,
-        ),
-        _TimelineItem(
-          'Rider Assigned',
-          widget.riderName.isEmpty
-              ? 'Rider assignment pending'
-              : '${widget.riderName} · ${widget.riderMobile}',
-          widget.status,
-          Icons.check,
-          navy,
-        ),
-        _TimelineItem(
-          'Picked Up',
-          widget.pickupAddress.isEmpty
-              ? widget.pickupName
-              : widget.pickupAddress,
-          widget.status,
-          Icons.check,
-          navy,
-        ),
-        _TimelineItem(
-          widget.status,
-          widget.dropAddress.isEmpty ? widget.dropName : widget.dropAddress,
-          'Current status',
-          Icons.circle,
-          yellow,
-        ),
-        _TimelineItem(
-          'Delivered',
-          widget.dropName.isEmpty ? widget.dropCity : widget.dropName,
-          'Pending',
-          Icons.circle,
-          Color(0xFFE1E3E9),
-          last: true,
-        ),
+        for (var index = 0; index < events.length; index++)
+          _timelineEvent(events[index], last: index == events.length - 1),
       ],
     );
   }
+
+  Widget _timelineEvent(TrackingTimeline event, {required bool last}) {
+    final isCurrent = last && event.status.trim().toLowerCase() != 'delivered';
+    final date = DateTime.tryParse(event.createdAt);
+    return _TimelineItem(
+      _statusLabel(event.status),
+      date == null ? event.createdAt : DateFormat('d MMM yyyy').format(date),
+      date == null ? '' : DateFormat('h:mm a').format(date),
+      isCurrent ? Icons.circle : Icons.check,
+      isCurrent ? yellow : navy,
+      last: last,
+    );
+  }
+
+  String _statusLabel(String status) => status
+      .replaceAll('_', ' ')
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .map(
+        (word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+      )
+      .join(' ');
 
   BoxDecoration _cardDecoration() => BoxDecoration(
     color: Colors.white,
@@ -787,21 +936,6 @@ class _TimelineItem extends StatelessWidget {
       ),
     );
   }
-}
-
-class _BikePin extends StatelessWidget {
-  const _BikePin();
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 42,
-    height: 38,
-    decoration: BoxDecoration(
-      color: const Color(0xFF202A8D),
-      borderRadius: BorderRadius.circular(11),
-      boxShadow: const [BoxShadow(color: Color(0x30000000), blurRadius: 8)],
-    ),
-    child: const Center(child: Text('🛵', style: TextStyle(fontSize: 19))),
-  );
 }
 
 class _MapPainter extends CustomPainter {

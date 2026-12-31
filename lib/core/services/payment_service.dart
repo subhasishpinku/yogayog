@@ -78,6 +78,7 @@ class PaymentService {
       return PaymentOrderResponse.fromJson(Map<String, dynamic>.from(data));
     } on DioException catch (error) {
       final data = error.response?.data;
+      
       if (data is Map && data['message'] != null) {
         throw PaymentException(data['message'].toString());
       }

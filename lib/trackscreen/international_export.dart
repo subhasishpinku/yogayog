@@ -1,16 +1,22 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
+import 'package:intl/intl.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/home_service.dart';
 
 class InternationalExport extends StatefulWidget {
   const InternationalExport({
     super.key,
-    this.trackingNumber = 'IEQ-2025-0047',
+    this.trackingNumber = '',
+    this.serviceName = '',
+    this.courierName = '',
     this.subServiceId = 9,
     this.pickupName = '',
     this.pickupAddress = '',
@@ -22,12 +28,13 @@ class InternationalExport extends StatefulWidget {
     this.riderMobile = '',
     this.orderDate = '',
     this.amount = 0,
-    this.status = 'In Transit',
+    this.status = '',
     this.paymentDone = false,
     this.paymentMode = 'WALLET',
   });
 
   final String trackingNumber;
+  final String serviceName, courierName;
   final int subServiceId;
   final String pickupName, pickupAddress, pickupCity;
   final String dropName, dropAddress, dropCity;
@@ -50,12 +57,108 @@ class _InternationalExportState extends State<InternationalExport> {
   gmaps.GoogleMapController? _mapController;
   List<gmaps.LatLng> _routePoints = const [];
   bool _isMapLoading = true;
+  TrackOrderData? _tracking;
+  bool _isTrackingLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _logBooking();
     _loadMapLocations();
+    _loadTracking();
   }
+
+  /// Prints an API response to the console in debug builds only.
+  void _logApi(String name, Object? response) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(response);
+    } catch (_) {
+      text = response.toString();
+    }
+    debugPrint('===== [International] $name =====');
+    for (final line in text.split('\n')) {
+      // Android cuts long console lines, so print them in parts.
+      for (var start = 0; start < line.length; start += 800) {
+        final end = start + 800 < line.length ? start + 800 : line.length;
+        debugPrint(line.substring(start, end));
+      }
+    }
+    debugPrint('===== [International] $name END =====');
+  }
+
+  void _logBooking() => _logApi('bookings (data passed to this page)', {
+    'tracking_number': widget.trackingNumber,
+    'service_name': widget.serviceName,
+    'sub_service_id': widget.subServiceId,
+    'courier_name': widget.courierName,
+    'status': widget.status,
+    'order_date': widget.orderDate,
+    'amount': widget.amount,
+    'payment_done': widget.paymentDone,
+    'payment_mode': widget.paymentMode,
+    'pickup': {
+      'name': widget.pickupName,
+      'city': widget.pickupCity,
+      'address': widget.pickupAddress,
+    },
+    'drop': {
+      'name': widget.dropName,
+      'city': widget.dropCity,
+      'address': widget.dropAddress,
+    },
+    'rider': {'name': widget.riderName, 'mobile': widget.riderMobile},
+  });
+
+  void _logTracking(TrackOrderData data) => _logApi('track-order', {
+    'order_id': data.orderId,
+    'customer_name': data.customerName,
+    'weight': data.weight,
+    'value': data.value,
+    'status': data.status,
+    'last_updated': data.lastUpdated,
+    'timeline': [
+      for (final event in data.timeline)
+        {
+          'status': event.status,
+          'created_at': event.createdAt,
+          'updated_at': event.updatedAt,
+        },
+    ],
+  });
+
+  Future<void> _loadTracking() async {
+    TrackOrderData? tracking;
+    if (widget.trackingNumber.isNotEmpty) {
+      try {
+        tracking = await HomeService().trackOrder(widget.trackingNumber);
+        _logTracking(tracking);
+      } catch (error) {
+        _logApi('track-order ERROR', error.toString());
+        // The page still shows the booking data it was opened with.
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _tracking = tracking;
+      _isTrackingLoading = false;
+    });
+  }
+
+  bool get _isDelivered => widget.status.trim().toLowerCase() == 'delivered';
+
+  String get _weightText {
+    final weight = _tracking?.weight;
+    if (weight == null) return '—';
+    final text = weight
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '');
+    return '$text kg';
+  }
+
+  /// Import or export, from the API's `sub_service_id`.
+  String get _typeText => widget.subServiceId == 8 ? 'Import' : 'Export';
 
   Future<void> _loadMapLocations() async {
     final pickup = await _coordinatesFor(
@@ -86,9 +189,14 @@ class _InternationalExportState extends State<InternationalExport> {
     if (address.trim().isEmpty) return null;
     try {
       final locations = await locationFromAddress(address);
+      _logApi('Geocoding: $address', [
+        for (final item in locations)
+          {'lat': item.latitude, 'lng': item.longitude},
+      ]);
       if (locations.isEmpty) return null;
       return gmaps.LatLng(locations.first.latitude, locations.first.longitude);
-    } catch (_) {
+    } catch (error) {
+      _logApi('Geocoding ERROR: $address', error.toString());
       return null;
     }
   }
@@ -108,6 +216,7 @@ class _InternationalExportState extends State<InternationalExport> {
         },
       );
       final data = response.data;
+      _logApi('Google directions', data);
       final encoded =
           data is Map &&
               data['routes'] is List &&
@@ -115,7 +224,8 @@ class _InternationalExportState extends State<InternationalExport> {
           ? ((data['routes'] as List).first['overview_polyline']?['points'])
           : null;
       return encoded is String ? _decodePolyline(encoded) : const [];
-    } catch (_) {
+    } catch (error) {
+      _logApi('Google directions ERROR', error.toString());
       return const [];
     }
   }
@@ -206,6 +316,7 @@ class _InternationalExportState extends State<InternationalExport> {
     child: Scaffold(
       backgroundColor: page,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             _header(),
@@ -218,7 +329,9 @@ class _InternationalExportState extends State<InternationalExport> {
                     _map(),
                     _delivery(),
                     _summary(),
-                    _title('Customs & Flight Updates'),
+                    _title('Shipment Details'),
+                    _details(),
+                    _title('Tracking Updates'),
                     _timeline(),
                   ],
                 ),
@@ -232,7 +345,12 @@ class _InternationalExportState extends State<InternationalExport> {
 
   Widget _header() => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(8, 7, 10, 22),
+    padding: EdgeInsets.fromLTRB(
+      8,
+      7 + MediaQuery.paddingOf(context).top,
+      10,
+      22,
+    ),
     color: navy,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,16 +375,20 @@ class _InternationalExportState extends State<InternationalExport> {
         Padding(
           padding: EdgeInsets.only(left: 12, top: 12),
           child: Text(
-            widget.trackingNumber,
+            [
+              widget.trackingNumber,
+              widget.courierName,
+            ].where((text) => text.trim().isNotEmpty).join(' · '),
             style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ),
         Padding(
           padding: EdgeInsets.only(left: 12),
           child: Text(
-            widget.subServiceId == 8
-                ? 'International Import · India'
-                : 'International Export · UAE',
+            [
+              widget.serviceName,
+              _typeText,
+            ].where((text) => text.trim().isNotEmpty).join(' · '),
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -352,12 +474,12 @@ class _InternationalExportState extends State<InternationalExport> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Est. Delivery to Dubai',
+                'Current Status',
                 style: TextStyle(color: Colors.grey, fontSize: 11),
               ),
               SizedBox(height: 3),
               Text(
-                widget.status,
+                widget.status.isEmpty ? '—' : widget.status,
                 style: TextStyle(
                   color: navy,
                   fontSize: 17,
@@ -376,8 +498,8 @@ class _InternationalExportState extends State<InternationalExport> {
     padding: const EdgeInsets.only(top: 10),
     child: Row(
       children: [
-        _info('📦', '18 kg', 'Weight'),
-        _info('✈️', widget.subServiceId == 8 ? 'Import' : 'Export', 'Type'),
+        _info('📦', _weightText, 'Weight'),
+        _info('✈️', _typeText, 'Type'),
         _info('🏛️', '₹${widget.amount}', 'Amount'),
         _info('💳', widget.paymentMode, 'Payment Mode'),
       ],
@@ -395,6 +517,7 @@ class _InternationalExportState extends State<InternationalExport> {
           const SizedBox(height: 3),
           Text(
             value,
+            textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
           ),
           Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
@@ -411,41 +534,117 @@ class _InternationalExportState extends State<InternationalExport> {
     ),
   );
 
-  Widget _timeline() => Column(
-    children: [
-      _Step(
-        'Shipment Booked',
-        '${widget.trackingNumber} · ${widget.pickupCity}',
-        widget.orderDate,
-        true,
-        false,
-      ),
-      _Step(
-        'Customs Export Cleared',
-        widget.pickupAddress,
-        widget.status,
-        true,
-        false,
-      ),
-      _Step(
-        'Departed India',
-        '${widget.pickupCity} → ${widget.dropCity}',
-        widget.status,
-        true,
-        false,
-      ),
-      _Step('Arrived Dubai', widget.dropAddress, widget.status, true, false),
-      _Step(
-        'UAE Customs Clearance',
-        widget.riderName.isEmpty ? 'Customs processing' : widget.riderName,
-        widget.riderMobile,
-        false,
-        true,
-      ),
-      _Step('Out for Delivery', widget.dropName, widget.status, false, false),
-      _Step('Delivered', widget.dropName, 'Pending', false, false, last: true),
-    ],
+  /// Name on the first line and address (or city) on the second.
+  String _party(String name, String address, String city) {
+    final text = [
+      name,
+      address.isEmpty ? city : address,
+    ].where((part) => part.trim().isNotEmpty).join('\n');
+    return text.isEmpty ? '—' : text;
+  }
+
+  Widget _details() => Container(
+    padding: const EdgeInsets.fromLTRB(15, 9, 15, 9),
+    decoration: _card(),
+    child: Column(
+      children: [
+        _detailRow(
+          'From',
+          _party(widget.pickupName, widget.pickupAddress, widget.pickupCity),
+        ),
+        _detailRow(
+          'To',
+          _party(widget.dropName, widget.dropAddress, widget.dropCity),
+        ),
+        _detailRow(
+          'Rider',
+          widget.riderName.isEmpty
+              ? 'Delivery agent not assigned'
+              : '${widget.riderName} · ${widget.riderMobile}',
+        ),
+        _detailRow(
+          'Booked On',
+          widget.orderDate.isEmpty ? '—' : widget.orderDate,
+        ),
+      ],
+    ),
   );
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 85,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _timeline() {
+    if (_isTrackingLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final events = [...?_tracking?.timeline]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    if (events.isEmpty) {
+      // No history from the API: show only the booking's current status.
+      return _Step(
+        widget.status,
+        widget.orderDate.isEmpty ? '' : 'Booked on ${widget.orderDate}',
+        'Current status',
+        _isDelivered,
+        !_isDelivered,
+        last: true,
+      );
+    }
+
+    return Column(
+      children: [
+        for (var index = 0; index < events.length; index++)
+          _timelineEvent(events[index], last: index == events.length - 1),
+      ],
+    );
+  }
+
+  Widget _timelineEvent(TrackingTimeline event, {required bool last}) {
+    final isCurrent = last && event.status.trim().toLowerCase() != 'delivered';
+    final date = DateTime.tryParse(event.createdAt);
+    return _Step(
+      _statusLabel(event.status),
+      date == null ? event.createdAt : DateFormat('d MMM yyyy').format(date),
+      date == null ? '' : DateFormat('h:mm a').format(date),
+      !isCurrent,
+      isCurrent,
+      last: last,
+    );
+  }
+
+  String _statusLabel(String status) => status
+      .replaceAll('_', ' ')
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .map(
+        (word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+      )
+      .join(' ');
 
   BoxDecoration _card() => BoxDecoration(
     color: Colors.white,

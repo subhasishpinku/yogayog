@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:yogayog/constants/app_colors.dart';
@@ -34,6 +35,9 @@ class _DemoOrder {
     this.riderMobile = '',
     this.paymentDone = false,
     this.paymentMode = 'WALLET',
+    this.courierName = '',
+    this.createdAt = '',
+    this.updatedAt = '',
   });
 
   final String trackingNumber;
@@ -57,6 +61,12 @@ class _DemoOrder {
   final String riderMobile;
   final bool paymentDone;
   final String paymentMode;
+  final String courierName;
+  final String createdAt;
+  final String updatedAt;
+
+  /// Last update time, or the creation time when there is no update.
+  String get latestDate => updatedAt.isNotEmpty ? updatedAt : createdAt;
 
   factory _DemoOrder.fromBooking(Booking booking) {
     return _DemoOrder(
@@ -81,6 +91,9 @@ class _DemoOrder {
       riderMobile: booking.riderMobile,
       paymentDone: booking.paymentDone,
       paymentMode: booking.paymentMode,
+      courierName: booking.courierName,
+      createdAt: booking.createdAt,
+      updatedAt: booking.updatedAt,
     );
   }
 }
@@ -235,15 +248,26 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     }
   }
 
+  /// Newest `updated_at` first; orders with equal dates keep the API order.
+  List<_DemoOrder> _latestFirst(List<_DemoOrder> orders) {
+    mergeSort<_DemoOrder>(
+      orders,
+      compare: (a, b) => b.latestDate.compareTo(a.latestDate),
+    );
+    return orders;
+  }
+
   Future<void> _loadBookings() async {
     try {
       final history = await _service.getBookings();
       if (!mounted) return;
       setState(() {
-        _apiOrders = [
-          ...history.upcomingOrders,
-          ...history.pastOrders,
-        ].map(_DemoOrder.fromBooking).toList();
+        _apiOrders = _latestFirst(
+          [
+            ...history.upcomingOrders,
+            ...history.pastOrders,
+          ].map(_DemoOrder.fromBooking).toList(),
+        );
         _isLoading = false;
       });
     } on HistoryException catch (error) {
@@ -396,7 +420,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        filter == 'All' ? 'Active Orders' : filter,
+                        filter == 'All' ? 'Active Orders1' : filter,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 22,
@@ -797,14 +821,20 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
       ('International Export', Icons.flight_takeoff_rounded),
     ];
 
-    for (final group in groups) {
+    // The section holding the most recently updated order comes first.
+    int firstOrder((String, IconData) group) =>
+        orders.indexWhere((order) => _category(order) == group.$1);
+    final sortedGroups = [...groups]
+      ..sort((a, b) => firstOrder(a).compareTo(firstOrder(b)));
+
+    for (final group in sortedGroups) {
       final groupOrders = orders
           .where((order) => _category(order) == group.$1)
           .toList();
       if (groupOrders.isEmpty) continue;
 
       result.add(_categoryTitle(group.$1, groupOrders.length, group.$2));
-      result.addAll(_sortByStatus(groupOrders).map(_orderCard));
+      result.addAll(groupOrders.map(_orderCard));
     }
 
     return result;
@@ -1190,6 +1220,8 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
         (order.subServiceId == 8 || order.subServiceId == 9)) {
       return InternationalExport(
         trackingNumber: trackingNumber,
+        serviceName: order.serviceName,
+        courierName: order.courierName,
         subServiceId: order.subServiceId,
         pickupName: order.pickupName,
         pickupAddress: order.pickupAddress,
@@ -1210,6 +1242,8 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
     if (order.serviceId == 4) {
       return NationalOutForDelivery(
         trackingNumber: trackingNumber,
+        serviceName: order.serviceName,
+        courierName: order.courierName,
         pickupName: order.pickupName,
         pickupAddress: order.pickupAddress,
         pickupCity: order.pickupCity,
@@ -1230,6 +1264,8 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
       if (order.subServiceId == 2) {
         return LocalBikeOutForDelivery(
           trackingNumber: trackingNumber,
+          serviceName: order.serviceName,
+          subServiceName: order.subServiceName,
           pickupName: order.pickupName,
           pickupCity: order.pickupCity,
           pickupAddress: order.pickupAddress,
@@ -1250,6 +1286,7 @@ class _TrackAllOrderState extends State<TrackAllOrder> {
       if (order.subServiceId == 3) {
         return LocalTruckOutForDelivery(
           trackingNumber: trackingNumber,
+          serviceName: order.serviceName,
           pickupName: order.pickupName,
           pickupAddress: order.pickupAddress,
           pickupCity: order.pickupCity,

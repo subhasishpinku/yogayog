@@ -1,14 +1,21 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
+import 'package:intl/intl.dart';
 import 'package:yogayog/constants/app_colors.dart';
+import 'package:yogayog/core/services/home_service.dart';
 
 class NationalOutForDelivery extends StatefulWidget {
   const NationalOutForDelivery({
     super.key,
-    this.trackingNumber = 'YCG-2025-00872',
+    this.trackingNumber = '',
+    this.serviceName = '',
+    this.courierName = '',
     this.pickupName = '',
     this.pickupAddress = '',
     this.pickupCity = '',
@@ -19,12 +26,14 @@ class NationalOutForDelivery extends StatefulWidget {
     this.riderMobile = '',
     this.orderDate = '',
     this.amount = 0,
-    this.status = 'Out for Delivery',
+    this.status = '',
     this.paymentDone = false,
     this.paymentMode = 'WALLET',
   });
 
   final String trackingNumber;
+  final String serviceName;
+  final String courierName;
   final String pickupName;
   final String pickupAddress;
   final String pickupCity;
@@ -54,11 +63,103 @@ class _NationalOutForDeliveryState extends State<NationalOutForDelivery> {
   gmaps.GoogleMapController? _mapController;
   List<gmaps.LatLng> _routePoints = const [];
   bool _isMapLoading = true;
+  TrackOrderData? _tracking;
+  bool _isTrackingLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _logBooking();
     _loadMapLocations();
+    _loadTracking();
+  }
+
+  /// Prints an API response to the console in debug builds only.
+  void _logApi(String name, Object? response) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(response);
+    } catch (_) {
+      text = response.toString();
+    }
+    debugPrint('===== [National] $name =====');
+    for (final line in text.split('\n')) {
+      // Android cuts long console lines, so print them in parts.
+      for (var start = 0; start < line.length; start += 800) {
+        final end = start + 800 < line.length ? start + 800 : line.length;
+        debugPrint(line.substring(start, end));
+      }
+    }
+    debugPrint('===== [National] $name END =====');
+  }
+
+  void _logBooking() => _logApi('bookings (data passed to this page)', {
+    'tracking_number': widget.trackingNumber,
+    'service_name': widget.serviceName,
+    'courier_name': widget.courierName,
+    'status': widget.status,
+    'order_date': widget.orderDate,
+    'amount': widget.amount,
+    'payment_done': widget.paymentDone,
+    'payment_mode': widget.paymentMode,
+    'pickup': {
+      'name': widget.pickupName,
+      'city': widget.pickupCity,
+      'address': widget.pickupAddress,
+    },
+    'drop': {
+      'name': widget.dropName,
+      'city': widget.dropCity,
+      'address': widget.dropAddress,
+    },
+    'rider': {'name': widget.riderName, 'mobile': widget.riderMobile},
+  });
+
+  void _logTracking(TrackOrderData data) => _logApi('track-order', {
+    'order_id': data.orderId,
+    'customer_name': data.customerName,
+    'weight': data.weight,
+    'value': data.value,
+    'status': data.status,
+    'last_updated': data.lastUpdated,
+    'timeline': [
+      for (final event in data.timeline)
+        {
+          'status': event.status,
+          'created_at': event.createdAt,
+          'updated_at': event.updatedAt,
+        },
+    ],
+  });
+
+  Future<void> _loadTracking() async {
+    TrackOrderData? tracking;
+    if (widget.trackingNumber.isNotEmpty) {
+      try {
+        tracking = await HomeService().trackOrder(widget.trackingNumber);
+        _logTracking(tracking);
+      } catch (error) {
+        _logApi('track-order ERROR', error.toString());
+        // The page still shows the booking data it was opened with.
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _tracking = tracking;
+      _isTrackingLoading = false;
+    });
+  }
+
+  bool get _isDelivered => widget.status.trim().toLowerCase() == 'delivered';
+
+  String get _weightText {
+    final weight = _tracking?.weight;
+    if (weight == null) return '—';
+    final text = weight
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '');
+    return '$text kg';
   }
 
   Future<void> _loadMapLocations() async {
@@ -87,9 +188,14 @@ class _NationalOutForDeliveryState extends State<NationalOutForDelivery> {
     if (address.trim().isEmpty) return null;
     try {
       final locations = await locationFromAddress(address);
+      _logApi('Geocoding: $address', [
+        for (final item in locations)
+          {'lat': item.latitude, 'lng': item.longitude},
+      ]);
       if (locations.isEmpty) return null;
       return gmaps.LatLng(locations.first.latitude, locations.first.longitude);
-    } catch (_) {
+    } catch (error) {
+      _logApi('Geocoding ERROR: $address', error.toString());
       return null;
     }
   }
@@ -109,6 +215,7 @@ class _NationalOutForDeliveryState extends State<NationalOutForDelivery> {
         },
       );
       final data = response.data;
+      _logApi('Google directions', data);
       final encoded =
           data is Map &&
               data['routes'] is List &&
@@ -116,7 +223,8 @@ class _NationalOutForDeliveryState extends State<NationalOutForDelivery> {
           ? ((data['routes'] as List).first['overview_polyline']?['points'])
           : null;
       return encoded is String ? _decodePolyline(encoded) : const [];
-    } catch (_) {
+    } catch (error) {
+      _logApi('Google directions ERROR', error.toString());
       return const [];
     }
   }
@@ -177,6 +285,7 @@ static const black = AppColors.primaryMain;
     child: Scaffold(
       backgroundColor: page,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             _header(),
@@ -189,6 +298,8 @@ static const black = AppColors.primaryMain;
                     _map(),
                     _eta(),
                     _summary(),
+                    _title('Shipment Details'),
+                    _details(),
                     _title('Tracking Updates'),
                     _timeline(),
                   ],
@@ -203,7 +314,12 @@ static const black = AppColors.primaryMain;
 
   Widget _header() => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(8, 7, 10, 22),
+    padding: EdgeInsets.fromLTRB(
+      8,
+      7 + MediaQuery.paddingOf(context).top,
+      10,
+      22,
+    ),
     color: navy,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,43 +344,50 @@ static const black = AppColors.primaryMain;
         Padding(
           padding: EdgeInsets.only(left: 8, top: 12),
           child: Text(
-            '${widget.trackingNumber} · DTDC',
+            [
+              widget.trackingNumber,
+              widget.courierName,
+            ].where((text) => text.trim().isNotEmpty).join(' · '),
             style: TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'National · Out for Delivery',
-                style: TextStyle(
+                [
+                  widget.serviceName,
+                  widget.status,
+                ].where((text) => text.trim().isNotEmpty).join(' · '),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8F8EC),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.circle, color: green, size: 8),
-                  SizedBox(width: 4),
-                  Text(
-                    'Live',
-                    style: TextStyle(
-                      color: green,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
+            if (!_isDelivered)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F8EC),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.circle, color: green, size: 8),
+                    SizedBox(width: 4),
+                    Text(
+                      'Live',
+                      style: TextStyle(
+                        color: green,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ],
@@ -345,12 +468,12 @@ static const black = AppColors.primaryMain;
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Estimated Delivery',
+                'Current Status',
                 style: TextStyle(color: Colors.grey, fontSize: 11),
               ),
               SizedBox(height: 3),
               Text(
-                widget.status,
+                widget.status.isEmpty ? '—' : widget.status,
                 style: TextStyle(
                   color: green,
                   fontSize: 17,
@@ -369,8 +492,12 @@ static const black = AppColors.primaryMain;
     padding: const EdgeInsets.only(top: 10),
     child: Row(
       children: [
-        _info('📦', '3.5 kg', 'Weight'),
-        _info('🚚', 'Standard', 'Service'),
+        _info('📦', _weightText, 'Weight'),
+        _info(
+          '🚚',
+          widget.serviceName.isEmpty ? '—' : widget.serviceName,
+          'Service',
+        ),
         _info(
           '💵',
           widget.paymentDone
@@ -394,6 +521,7 @@ static const black = AppColors.primaryMain;
           const SizedBox(height: 3),
           Text(
             value,
+            textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
           ),
           Text(label, style: const TextStyle(color: Colors.grey, fontSize: 10)),
@@ -410,36 +538,117 @@ static const black = AppColors.primaryMain;
     ),
   );
 
-  Widget _timeline() => Column(
-    children: [
-      _Step(
-        'Picked Up',
-        '${widget.pickupName}\n${widget.pickupAddress.isEmpty ? widget.pickupCity : widget.pickupAddress}',
-        widget.orderDate,
-        true,
-        false,
-      ),
-      _Step('In Transit', widget.riderName, widget.status, true, false),
-      _Step(
-        'Arrived Mumbai Hub',
-        widget.dropCity,
-        widget.orderDate,
-        true,
-        false,
-      ),
-      _Step('Out for Delivery', widget.dropAddress, widget.status, true, false),
-      _Step(
-        'On the Way',
-        widget.riderName.isEmpty
-            ? 'Delivery agent not assigned'
-            : '${widget.riderName} · ${widget.riderMobile}',
-        'Current status',
-        false,
-        true,
-      ),
-      _Step('Delivered', widget.dropName, 'Pending', false, false, last: true),
-    ],
+  /// Name on the first line and address (or city) on the second.
+  String _party(String name, String address, String city) {
+    final text = [
+      name,
+      address.isEmpty ? city : address,
+    ].where((part) => part.trim().isNotEmpty).join('\n');
+    return text.isEmpty ? '—' : text;
+  }
+
+  Widget _details() => Container(
+    padding: const EdgeInsets.fromLTRB(15, 9, 15, 9),
+    decoration: _card(),
+    child: Column(
+      children: [
+        _detailRow(
+          'From',
+          _party(widget.pickupName, widget.pickupAddress, widget.pickupCity),
+        ),
+        _detailRow(
+          'To',
+          _party(widget.dropName, widget.dropAddress, widget.dropCity),
+        ),
+        _detailRow(
+          'Rider',
+          widget.riderName.isEmpty
+              ? 'Delivery agent not assigned'
+              : '${widget.riderName} · ${widget.riderMobile}',
+        ),
+        _detailRow(
+          'Booked On',
+          widget.orderDate.isEmpty ? '—' : widget.orderDate,
+        ),
+      ],
+    ),
   );
+
+  Widget _detailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 85,
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _timeline() {
+    if (_isTrackingLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final events = [...?_tracking?.timeline]
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    if (events.isEmpty) {
+      // No history from the API: show only the booking's current status.
+      return _Step(
+        widget.status,
+        widget.orderDate.isEmpty ? '' : 'Booked on ${widget.orderDate}',
+        'Current status',
+        _isDelivered,
+        !_isDelivered,
+        last: true,
+      );
+    }
+
+    return Column(
+      children: [
+        for (var index = 0; index < events.length; index++)
+          _timelineEvent(events[index], last: index == events.length - 1),
+      ],
+    );
+  }
+
+  Widget _timelineEvent(TrackingTimeline event, {required bool last}) {
+    final isCurrent = last && event.status.trim().toLowerCase() != 'delivered';
+    final date = DateTime.tryParse(event.createdAt);
+    return _Step(
+      _statusLabel(event.status),
+      date == null ? event.createdAt : DateFormat('d MMM yyyy').format(date),
+      date == null ? '' : DateFormat('h:mm a').format(date),
+      !isCurrent,
+      isCurrent,
+      last: last,
+    );
+  }
+
+  String _statusLabel(String status) => status
+      .replaceAll('_', ' ')
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .map(
+        (word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+      )
+      .join(' ');
 
   BoxDecoration _card() => BoxDecoration(
     color: Colors.white,

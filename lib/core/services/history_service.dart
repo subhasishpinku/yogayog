@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:yogayog/core/network/api_client.dart';
 import 'package:yogayog/core/network/api_endpoints.dart';
 
@@ -6,6 +9,20 @@ class HistoryService {
   HistoryService({Dio? dio}) : _dio = dio ?? ApiClient.dio;
 
   final Dio _dio;
+
+  /// Prints data to the console in debug builds only.
+  void _printData(String name, Object? data) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(data);
+    } catch (_) {
+      text = data.toString();
+    }
+    debugPrint('===== $name =====');
+    text.split('\n').forEach(debugPrint);
+    debugPrint('===== $name END =====');
+  }
 
   Future<BookingHistory> getBookings({
     int? serviceId,
@@ -23,6 +40,7 @@ class HistoryService {
         queryParameters: queryParameters,
       );
       final data = response.data;
+      _printData('bookings RESPONSE ${response.statusCode}', data);
       if (data is! Map || data['success'] != true || data['data'] is! Map) {
         throw HistoryException(
           data is Map
@@ -35,6 +53,7 @@ class HistoryService {
       );
     } on DioException catch (error) {
       final data = error.response?.data;
+      _printData('bookings ERROR', data ?? error.message);
       if (data is Map && data['message'] != null) {
         throw HistoryException(data['message'].toString());
       }
@@ -109,6 +128,9 @@ class Booking {
     required this.riderMobile,
     required this.paymentDone,
     this.paymentMode = 'WALLET',
+    this.courierName = '',
+    this.createdAt = '',
+    this.updatedAt = '',
   });
 
   final String orderId;
@@ -133,6 +155,9 @@ class Booking {
   final String riderMobile;
   final bool paymentDone;
   final String paymentMode;
+  final String courierName;
+  final String createdAt;
+  final String updatedAt;
 
   factory Booking.fromJson(Map<String, dynamic> json) {
     String nestedString(String key, String field) {
@@ -172,6 +197,9 @@ class Booking {
       riderMobile: rider is Map ? rider['mobile']?.toString() ?? '' : '',
       paymentDone: json['payment_done'] == true,
       paymentMode: _displayPaymentMode(json['payment_mode']),
+      courierName: json['courier_name']?.toString() ?? '',
+      createdAt: json['created_at']?.toString() ?? '',
+      updatedAt: json['updated_at']?.toString() ?? '',
     );
   }
 

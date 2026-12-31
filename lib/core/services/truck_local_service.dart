@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:yogayog/core/network/api_client.dart';
 import 'package:yogayog/core/network/api_endpoints.dart';
 import 'package:yogayog/core/services/pincodecheck_service.dart';
@@ -11,10 +14,26 @@ class TruckLocalService {
     return PincodeCheckService(dio: _dio).checkPincode(pincode);
   }
 
+  /// Prints data to the console in debug builds only.
+  void _printData(String name, Object? data) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(data);
+    } catch (_) {
+      text = data.toString();
+    }
+    debugPrint('===== $name =====');
+    text.split('\n').forEach(debugPrint);
+    debugPrint('===== $name END =====');
+  }
+
   Future<TruckRateResponse> getRates({required Map<String, dynamic> payload}) async {
+    _printData('truck rates REQUEST', payload);
     try {
       final response = await _dio.post(ApiEndpoints.rates, data: payload);
       final data = response.data;
+      _printData('truck rates RESPONSE ${response.statusCode}', data);
       if (data is! Map || data['success'] != true || data['rates'] is! List) {
         throw TruckLocalException(
           data is Map ? data['message']?.toString() ?? 'Unable to calculate truck rates' : 'Invalid response from the server',
@@ -23,6 +42,7 @@ class TruckLocalService {
       return TruckRateResponse.fromJson(Map<String, dynamic>.from(data));
     } on DioException catch (error) {
       final data = error.response?.data;
+      _printData('truck rates ERROR', data ?? error.message);
       throw TruckLocalException(
         data is Map && data['message'] != null
             ? data['message'].toString()
@@ -46,14 +66,16 @@ class TruckRateResponse {
 }
 
 class TruckVehicleRate {
-  const TruckVehicleRate({required this.vehicleType, required this.basePrice, required this.price, required this.breakdown});
+  const TruckVehicleRate({required this.vehicleType, this.vehicleWeight = 0, required this.basePrice, required this.price, required this.breakdown});
   final String vehicleType;
+  final double vehicleWeight;
   final double basePrice;
   final double price;
   final TruckPriceBreakdown breakdown;
 
   factory TruckVehicleRate.fromJson(Map<String, dynamic> json) => TruckVehicleRate(
         vehicleType: json['vehicle_type']?.toString() ?? '',
+        vehicleWeight: _truckDouble(json['vehicle_weight']),
         basePrice: _truckDouble(json['base_price']),
         price: _truckDouble(json['price']),
         breakdown: TruckPriceBreakdown.fromJson(json['price_breakdown'] is Map ? Map<String, dynamic>.from(json['price_breakdown']) : const {}),

@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:yogayog/core/network/api_client.dart';
 import 'package:yogayog/core/network/api_endpoints.dart';
 import 'package:yogayog/core/services/pincodecheck_service.dart';
@@ -145,12 +148,28 @@ class BikescreenService {
     }
   }
 
+  /// Prints data to the console in debug builds only.
+  void _printData(String name, Object? data) {
+    if (!kDebugMode) return;
+    String text;
+    try {
+      text = const JsonEncoder.withIndent('  ').convert(data);
+    } catch (_) {
+      text = data.toString();
+    }
+    debugPrint('===== $name =====');
+    text.split('\n').forEach(debugPrint);
+    debugPrint('===== $name END =====');
+  }
+
   Future<OrderCreated> createOrder({
     required Map<String, dynamic> payload,
   }) async {
+    _printData('order/create REQUEST', payload);
     try {
       final response = await _dio.post(ApiEndpoints.createOrder, data: payload);
       final data = response.data;
+      _printData('order/create RESPONSE ${response.statusCode}', data);
       if (data is! Map || data['success'] != true || data['order'] is! Map) {
         throw BikescreenException(
           data is Map
@@ -161,6 +180,8 @@ class BikescreenService {
       return OrderCreated.fromJson(Map<String, dynamic>.from(data));
     } on DioException catch (error) {
       final data = error.response?.data;
+      _printData('order/create ERROR', data ?? error.message);
+    
       if (data is Map && data['message'] != null) {
         throw BikescreenException(data['message'].toString());
       }
